@@ -40,7 +40,7 @@
           <div class="ui-modal-body">
             <p class="sponsor-intro">${sponsor.subtitle || "如果这个互动棋书对你有帮助，欢迎微信扫码赞赏支持！"}</p>
             <div class="sponsor-qr-frame">
-              <img src="${sponsor.image || "assets/sponsor.jpg"}" alt="微信赞赏二维码" loading="lazy" />
+              <img src="${sponsor.image || "assets/sponsor.jpg"}" alt="微信赞赏二维码" />
             </div>
             <div class="sponsor-wechat-tag">
               <img src="assets/wechat-icon.svg" alt="" />
