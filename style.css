@@ -78,7 +78,10 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 268px;
+  width: min(268px, 100vw - 20px);
+  max-height: calc(100dvh - 68px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -246,6 +249,7 @@ kbd {
 }
 
 .turn-badge {
+  white-space: nowrap;
   font-size: 10.5px;
   font-weight: 700;
   padding: 1px 6px;
@@ -416,6 +420,7 @@ cg-board square.selected {
 .promo-overlay {
   position: absolute;
   inset: 0;
+  container-type: inline-size;
   background: rgba(24, 20, 16, 0.56);
   display: flex;
   align-items: center;
@@ -459,6 +464,30 @@ cg-board square.selected {
 .promo-btn:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
+}
+
+@container (max-width: 275px) {
+  .promo-dialog {
+    padding: 5px;
+  }
+
+  .promo-title {
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+
+  .promo-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .promo-btn {
+    width: min(44px, 30cqi);
+    height: min(44px, 30cqi);
+    font-size: min(28px, 22cqi);
+    padding: 0;
+  }
 }
 
 /* Branch Banner */
@@ -845,6 +874,7 @@ cg-board square.selected {
 }
 
 .book-sheet {
+  container-type: inline-size;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -1360,6 +1390,48 @@ body.hide-inline-eval .move-eval-pill {
   word-break: break-all;
 }
 
+/* Text can be narrower in a landscape column than on a portrait phone. */
+@container (max-width: 340px) {
+  .candidate-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .candidate-head {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .candidate-body {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .pgn-grid {
+    grid-template-columns: 30px repeat(2, minmax(0, 1fr));
+  }
+
+  .pgn-row-num,
+  .pgn-cell {
+    padding: 6px 4px;
+  }
+
+  .pgn-cell {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .colophon-actions .ui-btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 32px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 /* ==================== TOC Slide-out Drawer ==================== */
 .drawer-backdrop {
   position: fixed;
@@ -1537,7 +1609,34 @@ body.hide-inline-eval .move-eval-pill {
 
 /* ==================== Responsive ==================== */
 
-/* 1. Landscape Mobile & Small Landscape Tablets: ALWAYS Side-by-Side (Board Left, Book Right!) */
+.topbar-right {
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .reader-crumb {
+    display: none;
+  }
+}
+
+@media (max-width: 540px), (orientation: portrait) and (max-width: 640px) {
+  .status-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .prefs-anchor {
+    position: static;
+  }
+
+  .prefs-popover {
+    top: 100%;
+    right: 10px;
+  }
+}
+
+/* 1. Landscape phones and small tablets */
 @media (orientation: landscape) and (max-width: 1024px) {
   .site-topbar {
     height: 44px;
@@ -1584,7 +1683,13 @@ body.hide-inline-eval .move-eval-pill {
 
   .stage-panel {
     flex: none;
+    display: flex;
+    flex-direction: column;
     padding: 6px 8px;
+  }
+
+  .branch-banner {
+    order: 1;
   }
 
   .player-bar {
@@ -1662,24 +1767,45 @@ body.hide-inline-eval .move-eval-pill {
 }
 
 /* Keep the full board and navigation together when browser chrome is expanded. */
-@media (min-width: 541px) and (max-width: 1024px) and (max-height: 360px) {
-  .stage-panel {
-    display: flex;
-    flex-direction: column;
-  }
-
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 360px) {
   .board-row {
     order: -2;
   }
 
   .board-shell {
     /* 44px header + 16px workspace + 14px panel + 31px controls */
-    width: max(120px, 100dvh - 105px);
+    width: max(104px, 100dvh - 105px);
   }
 
   .controls-row {
     order: -1;
     margin-bottom: 8px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 560px) {
+  #btn-flip span {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 600px) {
+  .reader-workspace {
+    grid-template-columns: minmax(234px, 46vw) minmax(0, 1fr);
+    padding-inline: 6px;
+    gap: 6px;
+  }
+
+  .stage-panel {
+    padding-inline: 4px;
+  }
+
+  .book-sheet {
+    padding-inline: 11px;
+  }
+
+  .tab-btn {
+    padding-inline: 6px;
   }
 }
 
@@ -1717,7 +1843,7 @@ body.hide-inline-eval .move-eval-pill {
 
   .board-shell {
     width: 100%;
-    max-width: 460px;
+    max-width: clamp(180px, 100dvh - 256px, 460px);
   }
 
   .book-sheet {
@@ -1731,8 +1857,8 @@ body.hide-inline-eval .move-eval-pill {
   }
 }
 
-/* 3. Very narrow windows regardless of orientation */
-@media (max-width: 540px) {
+/* 3. Stack only when two columns no longer fit. */
+@media (max-width: 479px), (orientation: portrait) and (max-width: 540px) {
   .reader-workspace {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
@@ -1746,16 +1872,6 @@ body.hide-inline-eval .move-eval-pill {
   .book-sheet-wrap {
     height: auto;
     overflow: visible;
-  }
-
-  .board-shell {
-    width: 100%;
-    max-width: 420px;
-  }
-
-  .reader-crumb,
-  .status-pill {
-    display: none;
   }
 
   .site-topbar-inner {

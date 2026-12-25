@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="vendor/chessground.base.css" />
   <link rel="stylesheet" href="vendor/chessground.brown.css" />
   <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
-  <link rel="stylesheet" href="shared.css?v=20261225d" />
-  <link rel="stylesheet" href="style.css?v=20261225e" />
+  <link rel="stylesheet" href="shared.css?v=20261225f" />
+  <link rel="stylesheet" href="style.css?v=20261225f" />
 </head>
 <body data-board-theme="walnut">
   <!-- Unified Minimal Topbar -->
@@ -40,7 +40,7 @@
 
         <!-- Compact Preferences Popover Trigger -->
         <div class="prefs-anchor">
-          <button id="btn-prefs" class="ui-btn" title="棋盘配色、音效与显示偏好" aria-expanded="false">
+          <button id="btn-prefs" class="ui-btn" title="棋盘配色、音效与显示偏好" aria-label="显示" aria-expanded="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -108,7 +108,7 @@
           </svg>
         </a>
 
-        <button type="button" class="ui-btn ui-btn-sponsor" data-open-sponsor>
+        <button type="button" class="ui-btn ui-btn-sponsor" data-open-sponsor aria-label="赞赏">
           <img src="assets/wechat-icon.svg" alt="" />
           <span class="btn-label-sm-hide">赞赏</span>
         </button>
@@ -201,7 +201,7 @@
           </div>
           <div class="controls-meta">
             <span class="ply-counter" id="chart-ply-label">0 / 34</span>
-            <button id="btn-flip" class="ctrl-btn" title="翻转棋盘 (F)">⇅ 翻转</button>
+            <button id="btn-flip" class="ctrl-btn" title="翻转棋盘 (F)" aria-label="翻转棋盘">⇅ <span>翻转</span></button>
           </div>
         </div>
       </div>
@@ -324,7 +324,7 @@
   <script src="vendor/chess-bundle.js"></script>
   <script src="browser-engine.js?v=20261225c"></script>
   <script src="shared.js?v=20261225c"></script>
-  <script src="app.js?v=20261225c"></script>
+  <script src="app.js?v=20261225f"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);

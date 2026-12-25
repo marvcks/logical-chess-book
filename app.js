@@ -1152,7 +1152,10 @@ window.initChessBookReader = function (requestedGameId) {
     const target = document.querySelector(`.move-card[data-ply="${state.mainPly}"]`);
     if (target) {
       target.classList.add("active");
-      if (scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      // In the stacked layout, following the text would scroll the board off screen.
+      if (scrollIntoView && target.getBoundingClientRect().left >= el.board.getBoundingClientRect().right) {
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     document.querySelectorAll(".active-var").forEach((x) => x.classList.remove("active-var"));
