@@ -1,5 +1,5 @@
 /* =========================================================
-   Interactive Chess Book App (Chessground + chessops + Stockfish)
+   Interactive Chess Book Reader App (v2)
    ========================================================= */
 
 (function () {
@@ -10,34 +10,37 @@
     Chess,
     parseFen,
     makeFen,
-    parseSan,
     makeSan,
     chessgroundDests,
     parseUci,
     makeUci,
     parseSquare,
-    makeSquare,
   } = window.ChessLib;
 
-  const game = window.CHESS_BOOK_GAMES && window.CHESS_BOOK_GAMES.game01;
+  const params = new URLSearchParams(window.location.search);
+  const gameId = params.get("game") || "game01";
+  const game =
+    (window.CHESS_BOOK_GAMES && window.CHESS_BOOK_GAMES[gameId]) ||
+    (window.CHESS_BOOK_GAMES && window.CHESS_BOOK_GAMES.game01);
+
   if (!game) {
-    document.body.innerHTML = "<p style='padding:32px'>未能加载对局数据 (data/game01.js)。</p>";
+    document.body.innerHTML = "<p style='padding:32px'>未能加载对局数据。</p>";
     return;
   }
+
+  const showToast = (msg) =>
+    window.ChessSiteUI ? window.ChessSiteUI.showToast(msg) : undefined;
 
   // ==================== State ====================
   const state = {
     mode: "main", // 'main' | 'variation' | 'free'
-    mainPly: 0,   // 0..game.moves.length
-    // Book variation state
+    mainPly: 0,
     varId: null,
-    varStep: 0,   // 0..variation.steps.length - 1
-    // Free analysis state (user moves or clicked engine PV lines)
+    varStep: 0,
     freeOriginLabel: "",
     freeOriginFen: null,
-    freeSteps: [], // [{ san, uci, from, to, fen, moveNumber, side, check }]
-    freeIndex: -1, // -1 means at freeOriginFen; >=0 means after freeSteps[freeIndex]
-    // Display preferences
+    freeSteps: [],
+    freeIndex: -1,
     orientation: "white",
     showBookArrows: true,
     showEngineArrow: true,
@@ -46,15 +49,13 @@
     engineDepth: 18,
     soundEnabled: true,
     autoPlayTimer: null,
-    // Engine runtime
     localEngineAvailable: false,
-    evalCache: new Map(), // key: `${fen}|${depth}` or `pre:${fen}` -> evalObj
+    evalCache: new Map(),
     currentEval: null,
     analyzeAbort: null,
     hoverShapes: [],
   };
 
-  // Seed eval cache with precomputed Stockfish 19 depth-18 evaluations
   if (game.engineEvals) {
     for (const [fen, ev] of Object.entries(game.engineEvals)) {
       state.evalCache.set(`pre:${fen}`, ev);
@@ -89,11 +90,14 @@
     btnNext: document.getElementById("btn-next"),
     btnLast: document.getElementById("btn-last"),
     btnFlip: document.getElementById("btn-flip"),
-    btnSound: document.getElementById("btn-sound"),
+    btnReplayStart: document.getElementById("btn-replay-start"),
+    btnPrefs: document.getElementById("btn-prefs"),
+    prefsPopover: document.getElementById("prefs-popover"),
     toggleBookArrows: document.getElementById("toggle-book-arrows"),
     toggleEngineArrow: document.getElementById("toggle-engine-arrow"),
     toggleEvalBar: document.getElementById("toggle-eval-bar"),
     toggleInlineEval: document.getElementById("toggle-inline-eval"),
+    toggleSound: document.getElementById("toggle-sound"),
     engineEnabled: document.getElementById("engine-enabled"),
     engineDepthSelect: document.getElementById("engine-depth-select"),
     engineScoreBig: document.getElementById("engine-score-big"),
@@ -119,13 +123,9 @@
     tocDrawer: document.getElementById("toc-drawer"),
     tocBackdrop: document.getElementById("toc-backdrop"),
     tocList: document.getElementById("toc-list"),
-    btnHelp: document.getElementById("btn-help"),
-    helpModal: document.getElementById("help-modal"),
-    helpClose: document.getElementById("help-close"),
-    toast: document.getElementById("toast"),
   };
 
-  // ==================== Sound Synthesizer (Web Audio) ====================
+  // ==================== Sound Synthesizer ====================
   let audioCtx = null;
   function playMoveSound(kind = "move") {
     if (!state.soundEnabled) return;
@@ -142,19 +142,19 @@
         osc.type = "triangle";
         osc.frequency.setValueAtTime(240, now);
         osc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
-        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.setValueAtTime(0.16, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
       } else if (kind === "check") {
         osc.type = "sine";
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
-        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.setValueAtTime(0.13, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       } else {
         osc.type = "sine";
         osc.frequency.setValueAtTime(175, now);
         osc.frequency.exponentialRampToValueAtTime(82, now + 0.055);
-        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.setValueAtTime(0.13, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
       }
 
@@ -166,15 +166,6 @@
   }
 
   // ==================== Helpers ====================
-  function showToast(msg) {
-    el.toast.textContent = msg;
-    el.toast.hidden = false;
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => {
-      el.toast.hidden = true;
-    }, 2000);
-  }
-
   function posFromFen(fen) {
     const setup = parseFen(fen).unwrap();
     return Chess.fromSetup(setup).unwrap();
@@ -183,9 +174,7 @@
   function formatEval(ev) {
     if (!ev) return "—";
     if (ev.mate !== null && ev.mate !== undefined) {
-      if (ev.mate === 0) {
-        return ev.mateWinner === "white" ? "1-0" : "0-1";
-      }
+      if (ev.mate === 0) return ev.mateWinner === "white" ? "1-0" : "0-1";
       return (ev.mate > 0 ? "+M" : "-M") + Math.abs(ev.mate);
     }
     const val = (ev.scoreCp || 0) / 100;
@@ -206,56 +195,42 @@
   function currentPositionInfo() {
     if (state.mode === "main") {
       if (state.mainPly === 0) {
-        return {
-          fen: game.initialFen,
-          lastMove: undefined,
-          bookShapes: [],
-          turn: "white",
-          check: false,
-        };
+        return { fen: game.initialFen, lastMove: undefined, bookShapes: [], turn: "white", check: false };
       }
       const mv = game.moves[state.mainPly - 1];
-      return {
-        fen: mv.fen,
-        lastMove: [mv.from, mv.to],
-        bookShapes: mv.shapes || [],
-        turn: mv.turn,
-        check: mv.check,
-      };
+      return { fen: mv.fen, lastMove: [mv.from, mv.to], bookShapes: mv.shapes || [], turn: mv.turn, check: mv.check };
     }
-
     if (state.mode === "variation") {
       const v = game.variations[state.varId];
       const st = v.steps[state.varStep];
-      return {
-        fen: st.fen,
-        lastMove: [st.from, st.to],
-        bookShapes: [],
-        turn: st.turn,
-        check: st.check,
-      };
+      return { fen: st.fen, lastMove: [st.from, st.to], bookShapes: [], turn: st.turn, check: st.check };
     }
-
-    // Free exploration mode
     if (state.freeIndex < 0) {
       const pos = posFromFen(state.freeOriginFen);
-      return {
-        fen: state.freeOriginFen,
-        lastMove: undefined,
-        bookShapes: [],
-        turn: pos.turn,
-        check: pos.isCheck(),
-      };
+      return { fen: state.freeOriginFen, lastMove: undefined, bookShapes: [], turn: pos.turn, check: pos.isCheck() };
     }
     const st = state.freeSteps[state.freeIndex];
-    return {
-      fen: st.fen,
-      lastMove: [st.from, st.to],
-      bookShapes: [],
-      turn: st.turn,
-      check: st.check,
-    };
+    return { fen: st.fen, lastMove: [st.from, st.to], bookShapes: [], turn: st.turn, check: st.check };
   }
+
+  // Expose live reading position for the Feedback Modal
+  window.getChessBookFeedbackContext = function () {
+    const info = currentPositionInfo();
+    let stepDesc = "起始局面";
+    if (state.mode === "main" && state.mainPly > 0) {
+      const m = game.moves[state.mainPly - 1];
+      stepDesc = `主线第 ${state.mainPly} 步 (${m.moveNumber}${m.side === "white" ? "." : "..."}${m.san})`;
+    } else if (state.mode === "variation") {
+      const v = game.variations[state.varId];
+      stepDesc = `书本变例：${v.label}`;
+    } else if (state.mode === "free") {
+      stepDesc = `自由拆棋：${state.freeOriginLabel}`;
+    }
+    return {
+      summary: `《${game.bookTitle}》· ${game.title} · ${stepDesc}`,
+      fen: info.fen,
+    };
+  };
 
   function computeMaterial(fen) {
     const piecePart = fen.split(" ")[0];
@@ -264,32 +239,18 @@
     for (const ch of piecePart) {
       if (ch in counts) counts[ch]++;
     }
-    const val = { q: 9, r: 5, b: 3, n: 3, p: 1 };
     const wScore = counts.Q * 9 + counts.R * 5 + counts.B * 3 + counts.N * 3 + counts.P;
     const bScore = counts.q * 9 + counts.r * 5 + counts.b * 3 + counts.n * 3 + counts.p;
 
     const glyphsW = { q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
     const glyphsB = { Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙" };
 
-    // Captured by White = missing Black pieces
     let capByWhite = "";
-    for (const k of ["q", "r", "b", "n", "p"]) {
-      const diff = Math.max(0, start[k] - counts[k]);
-      capByWhite += glyphsW[k].repeat(diff);
-    }
-    // Captured by Black = missing White pieces
+    for (const k of ["q", "r", "b", "n", "p"]) capByWhite += glyphsW[k].repeat(Math.max(0, start[k] - counts[k]));
     let capByBlack = "";
-    for (const k of ["Q", "R", "B", "N", "P"]) {
-      const diff = Math.max(0, start[k] - counts[k]);
-      capByBlack += glyphsB[k].repeat(diff);
-    }
+    for (const k of ["Q", "R", "B", "N", "P"]) capByBlack += glyphsB[k].repeat(Math.max(0, start[k] - counts[k]));
 
-    return {
-      whiteCaptured: capByWhite,
-      blackCaptured: capByBlack,
-      whiteAdv: wScore - bScore,
-      blackAdv: bScore - wScore,
-    };
+    return { whiteCaptured: capByWhite, blackCaptured: capByBlack, whiteAdv: wScore - bScore, blackAdv: bScore - wScore };
   }
 
   // ==================== Chessground Setup ====================
@@ -303,17 +264,11 @@
       free: false,
       color: "both",
       showDests: true,
-      events: {
-        after: handleBoardMove,
-      },
+      events: { after: handleBoardMove },
     },
-    drawable: {
-      enabled: true,
-      visible: true,
-    },
+    drawable: { enabled: true, visible: true },
   });
 
-  // Tune brush colors for warm editorial readability
   const brushPalette = {
     green: { color: "#1d8a52", opacity: 0.78, lineWidth: 9 },
     red: { color: "#cf3529", opacity: 0.82, lineWidth: 9 },
@@ -325,7 +280,7 @@
     cg.state.drawable.brushes[k] = { key: k, ...cfg };
   }
 
-  // ==================== Promotion & User Move Handling ====================
+  // ==================== Promotion & Board Move ====================
   function askPromotion(color) {
     return new Promise((resolve) => {
       const roles = [
@@ -383,16 +338,13 @@
 
     playMoveSound(isCheck ? "check" : isCapture ? "capture" : "move");
 
-    // Check if the user happened to play the exact next mainline move!
     if (state.mode === "main" && state.mainPly < game.moves.length) {
-      const nextMain = game.moves[state.mainPly];
-      if (nextMain.uci === uci) {
+      if (game.moves[state.mainPly].uci === uci) {
         goToMainPly(state.mainPly + 1, { scroll: true, silent: true });
         return;
       }
     }
 
-    // Check if user played the next step of current book variation!
     if (state.mode === "variation") {
       const v = game.variations[state.varId];
       if (state.varStep + 1 < v.steps.length && v.steps[state.varStep + 1].uci === uci) {
@@ -402,18 +354,7 @@
       }
     }
 
-    // Otherwise enter or continue Free Analysis branch
-    const stepObj = {
-      san,
-      uci,
-      from: orig,
-      to: dest,
-      fen: newFen,
-      turn: pos.turn,
-      moveNumber,
-      side,
-      check: isCheck,
-    };
+    const stepObj = { san, uci, from: orig, to: dest, fen: newFen, turn: pos.turn, moveNumber, side, check: isCheck };
 
     if (state.mode !== "free") {
       let originLabel = "开局局面";
@@ -421,7 +362,7 @@
         const m = game.moves[state.mainPly - 1];
         originLabel = `从 ${m.moveNumber}${m.side === "white" ? "." : "..."}${m.san} 分支`;
       } else if (state.mode === "variation") {
-        originLabel = `从变例继续拆解`;
+        originLabel = "从变例继续拆解";
       }
       state.mode = "free";
       state.freeOriginLabel = originLabel;
@@ -429,7 +370,6 @@
       state.freeSteps = [stepObj];
       state.freeIndex = 0;
     } else {
-      // Truncate forward history if branching from an earlier step in free mode
       state.freeSteps = state.freeSteps.slice(0, state.freeIndex + 1);
       state.freeSteps.push(stepObj);
       state.freeIndex = state.freeSteps.length - 1;
@@ -438,13 +378,12 @@
     syncUI({ scrollBook: false });
   }
 
-  // Play an engine PV line up to `clickIdx` from current position
   function playEngineLine(pvMoves, clickIdx) {
     stopAutoPlay();
     const info = currentPositionInfo();
     const pos = posFromFen(info.fen);
-
     const newSteps = [];
+
     for (let i = 0; i <= clickIdx && i < pvMoves.length; i++) {
       const uciMove = parseUci(pvMoves[i].uci);
       if (!uciMove || !pos.isLegal(uciMove)) break;
@@ -487,7 +426,7 @@
     syncUI({ scrollBook: false });
   }
 
-  // ==================== Navigation Actions ====================
+  // ==================== Navigation ====================
   function goToMainPly(ply, opts = {}) {
     const clamped = Math.max(0, Math.min(game.moves.length, ply));
     const prevPly = state.mainPly;
@@ -573,20 +512,13 @@
       stopAutoPlay();
       return;
     }
-    if (state.mode !== "main") {
-      goToMainPly(state.mainPly, { scroll: true, silent: true });
-    }
-    if (state.mainPly >= game.moves.length) {
-      goToMainPly(0, { scroll: true, silent: true });
-    }
+    if (state.mode !== "main") goToMainPly(state.mainPly, { scroll: true, silent: true });
+    if (state.mainPly >= game.moves.length) goToMainPly(0, { scroll: true, silent: true });
     el.btnPlay.textContent = "⏸";
     el.btnPlay.classList.add("playing");
     state.autoPlayTimer = setInterval(() => {
-      if (state.mainPly >= game.moves.length) {
-        stopAutoPlay();
-      } else {
-        goToMainPly(state.mainPly + 1);
-      }
+      if (state.mainPly >= game.moves.length) stopAutoPlay();
+      else goToMainPly(state.mainPly + 1);
     }, 1150);
   }
 
@@ -599,7 +531,7 @@
     el.btnPlay.classList.remove("playing");
   }
 
-  // ==================== Board & Shapes Rendering ====================
+  // ==================== Board Rendering ====================
   function renderBoard() {
     const info = currentPositionInfo();
     const pos = posFromFen(info.fen);
@@ -611,10 +543,7 @@
       turnColor: pos.turn,
       lastMove: info.lastMove,
       check: pos.isCheck() ? pos.turn : false,
-      movable: {
-        color: pos.turn,
-        dests,
-      },
+      movable: { color: pos.turn, dests },
     });
 
     renderShapes();
@@ -628,9 +557,7 @@
     const shapes = [];
 
     if (state.showBookArrows && info.bookShapes && info.bookShapes.length) {
-      for (const s of info.bookShapes) {
-        shapes.push({ orig: s.orig, dest: s.dest, brush: s.brush || "green" });
-      }
+      for (const s of info.bookShapes) shapes.push({ orig: s.orig, dest: s.dest, brush: s.brush || "green" });
     }
 
     if (
@@ -644,18 +571,11 @@
     ) {
       const bestUci = state.currentEval.lines[0].pv[0].uci;
       if (bestUci && bestUci.length >= 4) {
-        shapes.push({
-          orig: bestUci.slice(0, 2),
-          dest: bestUci.slice(2, 4),
-          brush: "paleGreen",
-        });
+        shapes.push({ orig: bestUci.slice(0, 2), dest: bestUci.slice(2, 4), brush: "paleGreen" });
       }
     }
 
-    if (state.hoverShapes.length) {
-      shapes.push(...state.hoverShapes);
-    }
-
+    if (state.hoverShapes.length) shapes.push(...state.hoverShapes);
     cg.setAutoShapes(shapes);
   }
 
@@ -665,10 +585,8 @@
 
     el.topName.textContent = topIsBlack ? game.black : game.white;
     el.bottomName.textContent = topIsBlack ? game.white : game.black;
-
     el.topDot.className = "piece-dot " + (topIsBlack ? "black-dot" : "white-dot");
     el.bottomDot.className = "piece-dot " + (topIsBlack ? "white-dot" : "black-dot");
-
     el.topTurn.hidden = topIsBlack ? turn !== "black" : turn !== "white";
     el.bottomTurn.hidden = topIsBlack ? turn !== "white" : turn !== "black";
 
@@ -686,7 +604,6 @@
       el.branchBanner.hidden = true;
       return;
     }
-
     el.branchBanner.hidden = false;
     el.branchMoves.innerHTML = "";
 
@@ -734,10 +651,10 @@
       if (state.localEngineAvailable) return;
       if (status === "loading") {
         el.engineStatusPill.className = "status-pill status-cached";
-        el.engineStatusText.textContent = "Stockfish 18 浏览器引擎加载中…";
+        el.engineStatusText.textContent = "Stockfish 18 加载中…";
       } else if (status === "ready") {
         el.engineStatusPill.className = "status-pill status-live";
-        el.engineStatusText.textContent = `${detail || "Stockfish 18"} 浏览器引擎 · 实时拆棋`;
+        el.engineStatusText.textContent = `${detail || "Stockfish 18"} 实时拆棋`;
       } else {
         updateEngineStatusPill(false);
       }
@@ -767,27 +684,24 @@
       } catch (_) {}
     }
 
-    // Static hosting (GitHub Pages / Cloudflare / etc.) -> boot Stockfish 18 WASM worker immediately!
     updateEngineStatusPill(false);
     if (browserEngine) {
       setTimeout(() => {
-        if (!state.localEngineAvailable) {
-          browserEngine.init();
-        }
-      }, isLocalHost ? 300 : 100);
+        if (!state.localEngineAvailable) browserEngine.init();
+      }, isLocalHost ? 250 : 80);
     }
   }
 
   function updateEngineStatusPill(isLive, engineName = "Stockfish 19") {
     if (isLive) {
       el.engineStatusPill.className = "status-pill status-live";
-      el.engineStatusText.textContent = `${engineName} 本地引擎 · 实时拆棋`;
+      el.engineStatusText.textContent = `${engineName} 本地引擎`;
     } else if (browserEngine && browserEngine.ready) {
       el.engineStatusPill.className = "status-pill status-live";
-      el.engineStatusText.textContent = `${browserEngine.engineName} 浏览器引擎 · 实时拆棋`;
+      el.engineStatusText.textContent = `${browserEngine.engineName} 实时拆棋`;
     } else {
       el.engineStatusPill.className = "status-pill status-cached";
-      el.engineStatusText.textContent = "深度 18 预置引擎（支持自由摆棋）";
+      el.engineStatusText.textContent = "预置深度 18";
     }
   }
 
@@ -804,16 +718,12 @@
     const fen = info.fen;
     const depth = state.engineDepth;
 
-    // Abort previous in-flight request
     if (state.analyzeAbort) {
       state.analyzeAbort.abort();
       state.analyzeAbort = null;
     }
-    if (browserEngine) {
-      browserEngine.stop();
-    }
+    if (browserEngine) browserEngine.stop();
 
-    // 1. Check live cache for exact depth
     const liveKey = `${fen}|${depth}`;
     if (!forceLive && state.evalCache.has(liveKey)) {
       state.currentEval = state.evalCache.get(liveKey);
@@ -822,7 +732,6 @@
       return;
     }
 
-    // 2. Check precomputed book depth-18 cache (instant 0ms!)
     const preKey = `pre:${fen}`;
     if (!forceLive && depth <= 18 && state.evalCache.has(preKey)) {
       state.currentEval = state.evalCache.get(preKey);
@@ -831,7 +740,6 @@
       return;
     }
 
-    // Show precomputed eval immediately while deeper analysis runs if available
     if (state.evalCache.has(preKey)) {
       state.currentEval = state.evalCache.get(preKey);
       renderEnginePanel(state.currentEval, true);
@@ -840,7 +748,6 @@
       renderEnginePanel(null, true);
     }
 
-    // 3. Query local Stockfish 19 server if connected
     if (state.localEngineAvailable) {
       const controller = new AbortController();
       state.analyzeAbort = controller;
@@ -865,7 +772,6 @@
       }
     }
 
-    // 4. Built-in Browser Stockfish 18 WASM Web Worker (works 100% on GitHub Pages!)
     if (browserEngine && !browserEngine.failed && window.location.protocol !== "file:") {
       const browserDepth = Math.min(depth, 18);
       const finalEv = await browserEngine.analyze(fen, browserDepth, 3, (ev, isFinal) => {
@@ -885,12 +791,12 @@
       }
     }
 
-    // 5. Fallback: Lichess Cloud Eval API when opened via file:// or worker unavailable
     try {
       const controller = new AbortController();
       state.analyzeAbort = controller;
-      const url = `https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}&multiPv=3`;
-      const res = await fetch(url, { signal: controller.signal });
+      const res = await fetch(`https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}&multiPv=3`, {
+        signal: controller.signal,
+      });
       if (res.ok) {
         const cloud = await res.json();
         if (cloud.pvs && cloud.pvs.length) {
@@ -898,16 +804,10 @@
           const lines = cloud.pvs.map((pvObj, idx) => {
             const tmp = pos.clone();
             const pvMoves = [];
-            const ucis = (pvObj.moves || "").split(" ").filter(Boolean).slice(0, 8);
-            for (const u of ucis) {
+            for (const u of (pvObj.moves || "").split(" ").filter(Boolean).slice(0, 8)) {
               const mv = parseUci(u);
               if (!mv || !tmp.isLegal(mv)) break;
-              pvMoves.push({
-                san: makeSan(tmp, mv),
-                uci: u,
-                moveNumber: tmp.fullmoves,
-                side: tmp.turn,
-              });
+              pvMoves.push({ san: makeSan(tmp, mv), uci: u, moveNumber: tmp.fullmoves, side: tmp.turn });
               tmp.play(mv);
             }
             return {
@@ -918,13 +818,7 @@
               pv: pvMoves,
             };
           });
-          const ev = {
-            depth: cloud.depth || 20,
-            scoreCp: lines[0].scoreCp,
-            mate: lines[0].mate,
-            lines,
-            source: "Lichess Cloud",
-          };
+          const ev = { depth: cloud.depth || 20, scoreCp: lines[0].scoreCp, mate: lines[0].mate, lines, source: "Lichess Cloud" };
           state.evalCache.set(liveKey, ev);
           if (currentPositionInfo().fen === fen) {
             state.currentEval = ev;
@@ -936,7 +830,6 @@
       }
     } catch (_) {}
 
-    // Offline & custom off-book position
     if (currentPositionInfo().fen === fen) {
       state.currentEval = null;
       renderEnginePanel(null, false, true);
@@ -947,16 +840,14 @@
   function renderEnginePanel(ev, isLoading = false, showOfflineHint = false) {
     el.engineSpinner.hidden = !isLoading;
     el.engineOfflineTip.hidden = true;
-
-    // Eval Bar
     el.evalBarWrap.classList.toggle("hidden-bar", !state.showEvalBar);
     el.evalBar.classList.toggle("flipped", state.orientation === "black");
 
     if (!state.engineEnabled) {
-      el.engineScoreBig.textContent = "已关闭";
+      el.engineScoreBig.textContent = "关闭";
       el.engineScoreBig.className = "engine-score-big";
       el.engineDepthBadge.textContent = "";
-      el.engineLines.innerHTML = `<div class="engine-muted-msg">引擎分析已暂停，开启左上角开关可随时拆棋。</div>`;
+      el.engineLines.innerHTML = `<div class="engine-muted-msg">引擎分析已暂停，开启开关即可随时拆棋。</div>`;
       return;
     }
 
@@ -969,15 +860,15 @@
         : `<div class="engine-muted-msg">当前为书外自定义局面。</div>`;
       if (showOfflineHint) {
         el.engineOfflineTip.hidden = false;
-        el.engineOfflineTip.innerHTML =
-          `💡 要对任意自定义局面启用本地 <strong>Stockfish 19</strong> 实时拆棋，请在终端运行 <code>python3 server.py</code> 后访问 <code>http://127.0.0.1:8788</code>。`;
+        el.engineOfflineTip.textContent = "提示：直接双击本地 HTML 文件时浏览器限制 Web Worker，请通过网址或 python3 server.py 打开以启用实时算棋。";
       }
       return;
     }
 
     const scoreStr = formatEval(ev);
     const whitePct = evalToWhitePct(ev);
-    const isWhiteAdv = (ev.mate !== null && ev.mate !== undefined) ? (ev.mate > 0 || ev.mateWinner === "white") : (ev.scoreCp >= 0);
+    const isWhiteAdv =
+      ev.mate !== null && ev.mate !== undefined ? ev.mate > 0 || ev.mateWinner === "white" : ev.scoreCp >= 0;
 
     el.evalBarWhite.style.height = `${whitePct}%`;
     if (state.orientation === "white") {
@@ -990,13 +881,12 @@
 
     el.engineScoreBig.textContent = scoreStr;
     el.engineScoreBig.className = "engine-score-big " + (isWhiteAdv ? "white-adv" : "black-adv");
-    el.engineDepthBadge.textContent = ev.mate === 0
-      ? "将杀终局"
-      : `${ev.source ? ev.source + " · " : ""}深度 ${ev.depth || state.engineDepth}`;
+    el.engineDepthBadge.textContent =
+      ev.mate === 0 ? "将杀终局" : `${ev.source ? ev.source + " · " : ""}深度 ${ev.depth || state.engineDepth}`;
 
     el.engineLines.innerHTML = "";
     if (!ev.lines || !ev.lines.length) {
-      el.engineLines.innerHTML = `<div class="engine-muted-msg">当前局面已结束（无合法着法）。</div>`;
+      el.engineLines.innerHTML = `<div class="engine-muted-msg">当前局面已结束。</div>`;
       return;
     }
 
@@ -1005,7 +895,7 @@
       row.className = "engine-line";
 
       const scoreBadge = document.createElement("span");
-      const neg = (line.mate !== null && line.mate !== undefined) ? line.mate < 0 : (line.scoreCp || 0) < 0;
+      const neg = line.mate !== null && line.mate !== undefined ? line.mate < 0 : (line.scoreCp || 0) < 0;
       scoreBadge.className = "pv-score" + (neg ? " neg" : "");
       scoreBadge.textContent = formatEval(line);
       row.appendChild(scoreBadge);
@@ -1016,10 +906,9 @@
       line.pv.forEach((mv, idx) => {
         const btn = document.createElement("button");
         btn.className = "pv-move-btn";
-        const prefix =
-          mv.side === "white" ? `${mv.moveNumber}.` : idx === 0 ? `${mv.moveNumber}...` : "";
+        const prefix = mv.side === "white" ? `${mv.moveNumber}.` : idx === 0 ? `${mv.moveNumber}...` : "";
         btn.textContent = `${prefix}${mv.san}`;
-        btn.title = "点击直接在棋盘上摆出引擎推演到这一步";
+        btn.title = "点击在棋盘上摆出引擎推演到这一步";
         btn.onclick = () => playEngineLine(line.pv, idx);
         movesWrap.appendChild(btn);
       });
@@ -1029,25 +918,19 @@
     });
   }
 
-  // ==================== Advantage Sparkline Chart ====================
+  // ==================== Advantage Chart ====================
   function renderEvalChart() {
     const total = game.moves.length;
     const pts = [];
     for (let i = 0; i <= total; i++) {
       const fen = i === 0 ? game.initialFen : game.moves[i - 1].fen;
       const ev = state.evalCache.get(`pre:${fen}`);
-      const pct = evalToWhitePct(ev);
-      pts.push({ ply: i, pct, ev });
+      pts.push({ ply: i, pct: evalToWhitePct(ev) });
     }
 
-    const W = 500;
-    const H = 62;
-    const coords = pts.map((p, idx) => {
-      const x = (idx / total) * W;
-      const y = ((100 - p.pct) / 100) * H;
-      return [x, y];
-    });
-
+    const W = 460;
+    const H = 44;
+    const coords = pts.map((p, idx) => [(idx / total) * W, ((100 - p.pct) / 100) * H]);
     const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
     const areaD = `${lineD} L${W},${H} L0,${H} Z`;
     const curX = ((state.mainPly / total) * W).toFixed(1);
@@ -1055,40 +938,30 @@
     el.evalChartWrap.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         <path d="${areaD}" fill="#f6f0e4" />
-        <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="rgba(184,59,42,0.35)" stroke-dasharray="3,3" stroke-width="1" />
-        <path d="${lineD}" fill="none" stroke="#8a7a64" stroke-width="1.4" />
-        <line x1="${curX}" y1="0" x2="${curX}" y2="${H}" stroke="#b83b2a" stroke-width="2.2" />
+        <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="rgba(181,56,39,0.35)" stroke-dasharray="3,3" stroke-width="1" />
+        <path d="${lineD}" fill="none" stroke="#8a7a64" stroke-width="1.3" />
+        <line x1="${curX}" y1="0" x2="${curX}" y2="${H}" stroke="#b53827" stroke-width="2.2" />
       </svg>
     `;
 
-    if (state.mainPly === 0) {
-      el.chartPlyLabel.textContent = `起始局面 · 第 0 / ${total} 步`;
-    } else {
-      const m = game.moves[state.mainPly - 1];
-      const prefix = m.side === "white" ? `${m.moveNumber}.` : `${m.moveNumber}...`;
-      el.chartPlyLabel.textContent = `${prefix}${m.san} · 第 ${state.mainPly} / ${total} 步`;
-    }
+    el.chartPlyLabel.textContent = `${state.mainPly} / ${total}`;
 
     el.evalChartWrap.onclick = (evt) => {
       const rect = el.evalChartWrap.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
-      const targetPly = Math.round(ratio * total);
-      goToMainPly(targetPly, { scroll: true });
+      goToMainPly(Math.round(ratio * total), { scroll: true });
     };
   }
 
-  // ==================== Book Text Renderer ====================
+  // ==================== Book Prose Renderer ====================
   function renderRichParagraph(text) {
     const p = document.createElement("p");
-    // Parse tokens: {{var:VID:STEP|LABEL}}, {{ply:PLY|LABEL}}, {{sq:SQ|LABEL}}
     const regex = /\{\{(var|ply|sq):([^}|]+)\|([^}]+)\}\}/g;
     let lastIndex = 0;
     let match;
 
     while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        p.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-      }
+      if (match.index > lastIndex) p.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
       const [, kind, payload, label] = match;
 
       if (kind === "var") {
@@ -1133,21 +1006,17 @@
         };
         p.appendChild(span);
       }
-
       lastIndex = regex.lastIndex;
     }
 
-    if (lastIndex < text.length) {
-      p.appendChild(document.createTextNode(text.slice(lastIndex)));
-    }
+    if (lastIndex < text.length) p.appendChild(document.createTextNode(text.slice(lastIndex)));
     return p;
   }
 
   function buildBookContent() {
     el.bookContent.innerHTML = "";
 
-    // Intro card (ply 0)
-    const introCard = document.createElement("div");
+    const introCard = document.createElement("section");
     introCard.className = "move-card";
     introCard.dataset.ply = "0";
     introCard.innerHTML = `
@@ -1165,23 +1034,17 @@
     introCard.querySelector(".move-card-head").onclick = () => goToMainPly(0, { scroll: false });
     el.bookContent.appendChild(introCard);
 
-    // Move cards (ply 1..34)
-    const verdictLabel = {
-      bad: "劣着",
-      dubious: "偏弱",
-      ok: "尚可",
-      best: "最佳",
-    };
+    const verdictLabel = { bad: "劣着", dubious: "偏弱", ok: "尚可", best: "最佳" };
 
     game.moves.forEach((mv) => {
-      const card = document.createElement("div");
+      const card = document.createElement("section");
       card.className = "move-card";
       card.dataset.ply = String(mv.ply);
 
       const prefix = mv.side === "white" ? `${mv.moveNumber}.` : `${mv.moveNumber}...`;
       const ev = state.evalCache.get(`pre:${mv.fen}`);
       const evStr = formatEval(ev);
-      const evNeg = ev && ((ev.mate !== null && ev.mate !== undefined) ? ev.mate < 0 : (ev.scoreCp || 0) < 0);
+      const evNeg = ev && (ev.mate !== null && ev.mate !== undefined ? ev.mate < 0 : (ev.scoreCp || 0) < 0);
 
       const head = document.createElement("div");
       head.className = "move-card-head";
@@ -1205,18 +1068,12 @@
         } else if (blk.type === "principle") {
           const box = document.createElement("div");
           box.className = "principle-box";
-          box.innerHTML = `
-            <div class="principle-label">核心原则</div>
-            <div class="principle-text">${blk.text}</div>
-          `;
+          box.innerHTML = `<div class="principle-label">核心原则</div><div class="principle-text">${blk.text}</div>`;
           body.appendChild(box);
         } else if (blk.type === "quote") {
           const q = document.createElement("blockquote");
           q.className = "quote-box";
-          q.innerHTML = `
-            <div class="quote-text">“${blk.text}”</div>
-            <div class="quote-author">—— ${blk.author}</div>
-          `;
+          q.innerHTML = `<div class="quote-text">“${blk.text}”</div><div class="quote-author">—— ${blk.author}</div>`;
           body.appendChild(q);
         } else if (blk.type === "candidates") {
           const list = document.createElement("div");
@@ -1247,11 +1104,8 @@
 
             btn.onclick = (e) => {
               e.stopPropagation();
-              if (item.varId) {
-                goToVariation(item.varId, item.step || 0);
-              } else if (item.ply) {
-                goToMainPly(item.ply, { scroll: true });
-              }
+              if (item.varId) goToVariation(item.varId, item.step || 0);
+              else if (item.ply) goToMainPly(item.ply, { scroll: true });
             };
             list.appendChild(btn);
           });
@@ -1269,12 +1123,9 @@
     const target = document.querySelector(`.move-card[data-ply="${state.mainPly}"]`);
     if (target) {
       target.classList.add("active");
-      if (scrollIntoView) {
-        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      if (scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // Highlight active variation chip if in variation mode
     document.querySelectorAll(".active-var").forEach((x) => x.classList.remove("active-var"));
     if (state.mode === "variation" && state.varId) {
       document
@@ -1303,13 +1154,11 @@
       el.pgnGrid.appendChild(wCell);
 
       const bCell = document.createElement("div");
+      bCell.className = "pgn-cell";
       if (b) {
-        bCell.className = "pgn-cell";
         bCell.dataset.ply = String(b.ply);
         bCell.innerHTML = `<span>${b.san}${b.nag || ""}</span><span class="pgn-ev">${formatEval(state.evalCache.get(`pre:${b.fen}`))}</span>`;
         bCell.onclick = () => goToMainPly(b.ply, { scroll: false });
-      } else {
-        bCell.className = "pgn-cell";
       }
       el.pgnGrid.appendChild(bCell);
     }
@@ -1344,44 +1193,23 @@
     return headers.join("\n") + "\n\n" + parts.join(" ");
   }
 
-  // ==================== TOC Preview (Full Book Structure) ====================
+  // ==================== TOC Drawer (driven by catalog.js) ====================
   function buildTocDrawer() {
-    const tocData = [
-      {
-        chapter: "第一章 · 王翼进攻（对局 1–16）",
-        items: [
-          { num: 1, title: "对局 1 · 冯·谢夫 － 泰克曼 (1907)", ready: true },
-          { num: 2, title: "对局 2 · 柳巴斯基 － 苏尔坦贝夫", ready: false },
-          { num: 3, title: "对局 3 · 科里 － 德尔沃", ready: false },
-          { num: 4, title: "对局 4 · 布莱克本 － 布兰查德", ready: false },
-          { num: 5, title: "对局 5 · 鲁格 － 格布哈德", ready: false },
-          { num: 6, title: "对局 6–16 · 更多王翼进攻名局", ready: false },
-        ],
-      },
-      {
-        chapter: "第二章 · 后兵开局（对局 17–23）",
-        items: [{ num: 17, title: "对局 17–23 · 7 局后兵开局精讲", ready: false }],
-      },
-      {
-        chapter: "第三章 · 国际象棋大师讲解思路（对局 24–33）",
-        items: [{ num: 24, title: "对局 24–33 · 10 局大师全局思维", ready: false }],
-      },
-    ];
+    const bookMeta = (window.CHESS_BOOK_CATALOG || []).find((b) => b.id === "logical-chess");
+    const chapters = bookMeta ? bookMeta.chapters : [];
 
     el.tocList.innerHTML = "";
-    tocData.forEach((sec) => {
+    chapters.forEach((sec) => {
       const h = document.createElement("div");
       h.className = "toc-chapter-title";
-      h.textContent = sec.chapter;
+      h.textContent = sec.title;
       el.tocList.appendChild(h);
 
-      sec.items.forEach((it) => {
+      sec.games.forEach((g) => {
         const div = document.createElement("div");
-        div.className = "toc-item " + (it.ready ? "available" : "upcoming");
-        div.innerHTML = `<span>${it.title}</span><span class="toc-badge">${it.ready ? "当前阅读" : "待录入"}</span>`;
-        if (it.ready) {
-          div.onclick = closeToc;
-        }
+        div.className = "toc-item " + (g.ready ? "available" : "upcoming");
+        div.innerHTML = `<span>对局 ${g.num} · ${g.title}</span><span class="toc-badge">${g.ready ? "当前" : g.meta}</span>`;
+        if (g.ready) div.onclick = closeToc;
         el.tocList.appendChild(div);
       });
     });
@@ -1413,6 +1241,7 @@
   el.btnPlay.onclick = toggleAutoPlay;
   el.btnNext.onclick = () => { stopAutoPlay(); stepForward(); };
   el.btnLast.onclick = () => { stopAutoPlay(); goToMainPly(game.moves.length); };
+  el.btnReplayStart.onclick = () => { stopAutoPlay(); goToMainPly(0, { scroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   el.btnFlip.onclick = () => {
     state.orientation = state.orientation === "white" ? "black" : "white";
@@ -1423,44 +1252,36 @@
   el.btnBranchBack.onclick = stepBackward;
   el.btnReturnMain.onclick = () => goToMainPly(state.mainPly, { scroll: true });
 
-  el.toggleBookArrows.onclick = () => {
-    state.showBookArrows = !state.showBookArrows;
-    el.toggleBookArrows.classList.toggle("active", state.showBookArrows);
-    renderShapes();
+  // Preferences Popover
+  el.btnPrefs.onclick = (e) => {
+    e.stopPropagation();
+    const opening = el.prefsPopover.hidden;
+    el.prefsPopover.hidden = !opening;
+    el.btnPrefs.setAttribute("aria-expanded", String(opening));
+    el.btnPrefs.classList.toggle("active", opening);
   };
 
-  el.toggleEngineArrow.onclick = () => {
-    state.showEngineArrow = !state.showEngineArrow;
-    el.toggleEngineArrow.classList.toggle("active", state.showEngineArrow);
-    renderShapes();
-  };
+  document.addEventListener("click", (e) => {
+    if (!el.prefsPopover.hidden && !el.prefsPopover.contains(e.target) && !el.btnPrefs.contains(e.target)) {
+      el.prefsPopover.hidden = true;
+      el.btnPrefs.setAttribute("aria-expanded", "false");
+      el.btnPrefs.classList.remove("active");
+    }
+  });
 
-  el.toggleEvalBar.onclick = () => {
-    state.showEvalBar = !state.showEvalBar;
-    el.toggleEvalBar.classList.toggle("active", state.showEvalBar);
+  el.toggleBookArrows.onchange = () => { state.showBookArrows = el.toggleBookArrows.checked; renderShapes(); };
+  el.toggleEngineArrow.onchange = () => { state.showEngineArrow = el.toggleEngineArrow.checked; renderShapes(); };
+  el.toggleEvalBar.onchange = () => {
+    state.showEvalBar = el.toggleEvalBar.checked;
     el.evalBarWrap.classList.toggle("hidden-bar", !state.showEvalBar);
   };
-
   el.toggleInlineEval.onchange = () => {
     document.body.classList.toggle("hide-inline-eval", !el.toggleInlineEval.checked);
   };
+  el.toggleSound.onchange = () => { state.soundEnabled = el.toggleSound.checked; };
 
-  el.btnSound.onclick = () => {
-    state.soundEnabled = !state.soundEnabled;
-    el.btnSound.classList.toggle("active", state.soundEnabled);
-    showToast(state.soundEnabled ? "已开启落子音效" : "已静音");
-  };
-
-  el.engineEnabled.onchange = () => {
-    state.engineEnabled = el.engineEnabled.checked;
-    requestEngineAnalysis(false);
-  };
-
-  el.engineDepthSelect.onchange = () => {
-    state.engineDepth = Number(el.engineDepthSelect.value);
-    requestEngineAnalysis(false);
-  };
-
+  el.engineEnabled.onchange = () => { state.engineEnabled = el.engineEnabled.checked; requestEngineAnalysis(false); };
+  el.engineDepthSelect.onchange = () => { state.engineDepth = Number(el.engineDepthSelect.value); requestEngineAnalysis(false); };
   el.btnReanalyze.onclick = () => {
     if (!state.localEngineAvailable && !(browserEngine && !browserEngine.failed)) {
       showToast("未连接实时引擎，当前展示预置深度 18 分析");
@@ -1468,7 +1289,6 @@
     requestEngineAnalysis(true);
   };
 
-  // Board themes
   document.querySelectorAll(".theme-chip").forEach((btn) => {
     btn.onclick = () => {
       document.querySelectorAll(".theme-chip").forEach((b) => b.classList.remove("active"));
@@ -1477,7 +1297,6 @@
     };
   });
 
-  // Tabs
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.onclick = () => {
       document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -1492,14 +1311,12 @@
     };
   });
 
-  // Export buttons
   el.btnCopyFen.onclick = async () => {
-    const fen = currentPositionInfo().fen;
     try {
-      await navigator.clipboard.writeText(fen);
+      await navigator.clipboard.writeText(currentPositionInfo().fen);
       showToast("已复制当前 FEN");
     } catch (_) {
-      showToast("复制失败，请手动选中复制");
+      showToast("复制失败");
     }
   };
 
@@ -1512,46 +1329,22 @@
     }
   };
 
-  // TOC & Help
   el.tocToggle.onclick = openToc;
   el.tocClose.onclick = closeToc;
   el.tocBackdrop.onclick = closeToc;
 
-  el.btnHelp.onclick = () => { el.helpModal.hidden = false; };
-  el.helpClose.onclick = () => { el.helpModal.hidden = true; };
-  el.helpModal.onclick = (e) => {
-    if (e.target === el.helpModal) el.helpModal.hidden = true;
-  };
-
-  // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") {
-      return;
-    }
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      stepBackward();
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      stopAutoPlay();
-      stepForward();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      stopAutoPlay();
-      goToMainPly(0);
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      stopAutoPlay();
-      goToMainPly(game.moves.length);
-    } else if (e.key === " ") {
-      e.preventDefault();
-      toggleAutoPlay();
-    } else if (e.key.toLowerCase() === "f") {
-      e.preventDefault();
-      el.btnFlip.click();
-    } else if (e.key === "Escape") {
-      if (!el.helpModal.hidden) {
-        el.helpModal.hidden = true;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepBackward(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopAutoPlay(); stepForward(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); stopAutoPlay(); goToMainPly(0); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); stopAutoPlay(); goToMainPly(game.moves.length); }
+    else if (e.key === " ") { e.preventDefault(); toggleAutoPlay(); }
+    else if (e.key.toLowerCase() === "f") { e.preventDefault(); el.btnFlip.click(); }
+    else if (e.key === "Escape") {
+      if (!el.prefsPopover.hidden) {
+        el.prefsPopover.hidden = true;
+        el.btnPrefs.classList.remove("active");
       } else if (el.tocDrawer.classList.contains("open")) {
         closeToc();
       } else if (state.mode !== "main") {
@@ -1560,7 +1353,7 @@
     }
   });
 
-  // ==================== Initialize ====================
+  // ==================== Init ====================
   buildBookContent();
   buildPgnGrid();
   buildTocDrawer();
