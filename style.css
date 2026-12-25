@@ -1444,6 +1444,24 @@ body.hide-inline-eval .move-eval-pill {
   cursor: pointer;
 }
 
+.toc-item.ready-link {
+  color: var(--ink);
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: background 0.13s ease, border-color 0.13s ease;
+}
+
+.toc-item.ready-link:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.toc-item.ready-link .toc-badge {
+  background: var(--good-soft);
+  color: var(--good);
+  font-weight: 600;
+}
+
 .toc-item.upcoming {
   opacity: 0.62;
 }

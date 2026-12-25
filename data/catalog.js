@@ -11,7 +11,7 @@ window.CHESS_BOOK_CATALOG = [
     category: "开局与中局逻辑",
     level: "入门 → 进阶 · 1000–1800",
     status: "available", // 'available' | 'upcoming'
-    readyCount: 1,
+    readyCount: 3,
     totalCount: 33,
     coverTheme: "vermilion",
     coverGlyph: "♞",
@@ -23,8 +23,8 @@ window.CHESS_BOOK_CATALOG = [
         title: "第一章 · 王翼进攻（对局 1–16）",
         games: [
           { id: "game01", num: 1, title: "冯·谢夫 － 泰克曼", meta: "柏林 1907 · 瑞高钢琴", ready: true },
-          { id: "game02", num: 2, title: "柳巴斯基 － 苏尔坦贝夫", meta: "待上线", ready: false },
-          { id: "game03", num: 3, title: "科里 － 德尔沃", meta: "待上线", ready: false },
+          { id: "game02", num: 2, title: "柳巴斯基 － 苏尔坦贝夫", meta: "烈日 1928 · 瑞高钢琴", ready: true },
+          { id: "game03", num: 3, title: "科里 － 德尔沃", meta: "甘德-泰尔讷曾 1929 · 科里方案", ready: true },
           { id: "game04", num: 4, title: "布莱克本 － 布兰查德", meta: "待上线", ready: false },
           { id: "game05", num: 5, title: "鲁格 － 格布哈德", meta: "待上线", ready: false },
         ],

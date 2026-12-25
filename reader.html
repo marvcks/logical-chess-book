@@ -26,9 +26,9 @@
           <span>目录</span>
         </button>
         <div class="reader-crumb">
-          <span class="crumb-book">《国际象棋思考逻辑详解》</span>
+          <span class="crumb-book" id="crumb-book">《国际象棋思考逻辑详解》</span>
           <span class="crumb-sep">/</span>
-          <span class="crumb-game">对局 1</span>
+          <span class="crumb-game" id="crumb-game">对局 1</span>
         </div>
       </div>
 
@@ -246,9 +246,10 @@
 
           <!-- End of Game Colophon -->
           <footer class="book-colophon">
-            <div class="colophon-title">— 对局 1 完 —</div>
+            <div class="colophon-title" id="colophon-title">— 本局完 —</div>
             <p class="colophon-desc">发现棋谱错漏、有功能建议，或者想提前看到下一局？欢迎随时留言告诉我。</p>
-            <div class="colophon-actions">
+            <div class="colophon-actions" id="colophon-game-nav"></div>
+            <div class="colophon-actions" style="margin-top:10px">
               <button type="button" class="ui-btn" id="btn-replay-start">↺ 从头重温本局</button>
               <button type="button" class="ui-btn" data-open-feedback>💬 本局勘误 / 建议</button>
               <button type="button" class="ui-btn ui-btn-sponsor" data-open-sponsor>
@@ -299,9 +300,27 @@
   <script src="site-config.js"></script>
   <script src="data/catalog.js"></script>
   <script src="vendor/chess-bundle.js"></script>
-  <script src="data/game01.js"></script>
   <script src="browser-engine.js"></script>
   <script src="shared.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var rawGame = params.get("game") || "game01";
+      var safeGame = /^game\d{2}$/.test(rawGame) ? rawGame : "game01";
+      var script = document.createElement("script");
+      script.src = "data/" + safeGame + ".js";
+      script.onload = function () {
+        if (typeof window.initChessBookReader === "function") {
+          window.initChessBookReader(safeGame);
+        }
+      };
+      script.onerror = function () {
+        document.getElementById("book-content").innerHTML =
+          "<p style='padding:24px'>未能加载对局数据（" + safeGame + "），请返回书架重新选择。</p>";
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
 </body>
 </html>

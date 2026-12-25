@@ -2,7 +2,7 @@
    Interactive Chess Book Reader App (v2)
    ========================================================= */
 
-(function () {
+window.initChessBookReader = function (requestedGameId) {
   "use strict";
 
   const {
@@ -18,15 +18,30 @@
   } = window.ChessLib;
 
   const params = new URLSearchParams(window.location.search);
-  const gameId = params.get("game") || "game01";
+  const gameId = requestedGameId || params.get("game") || "game01";
   const game =
     (window.CHESS_BOOK_GAMES && window.CHESS_BOOK_GAMES[gameId]) ||
-    (window.CHESS_BOOK_GAMES && window.CHESS_BOOK_GAMES.game01);
+    (window.CHESS_BOOK_GAMES && Object.values(window.CHESS_BOOK_GAMES)[0]);
 
   if (!game) {
     document.body.innerHTML = "<p style='padding:32px'>未能加载对局数据。</p>";
     return;
   }
+
+  // Populate dynamic page metadata & headers from loaded game
+  document.title = `${game.title} · ${game.bookTitle} · 拆棋书房`;
+  const setText = (id, txt) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = txt;
+  };
+  setText("crumb-book", `《${game.bookTitle}》`);
+  setText("crumb-game", `对局 ${game.gameNumber}`);
+  setText("book-chapter-pill", game.chapter);
+  setText("book-eco-pill", `${game.opening} (${game.eco})`);
+  setText("book-result-pill", game.result);
+  setText("book-game-title", game.title);
+  setText("book-game-sub", `${game.event} · ${game.bookAuthor} 著`);
+  setText("colophon-title", `— 对局 ${game.gameNumber} 完 —`);
 
   const showToast = (msg) =>
     window.ChessSiteUI ? window.ChessSiteUI.showToast(msg) : undefined;
@@ -954,6 +969,20 @@
   }
 
   // ==================== Book Prose Renderer ====================
+  function appendStyledText(parent, str) {
+    const boldRe = /\*\*([^*]+)\*\*/g;
+    let last = 0;
+    let m;
+    while ((m = boldRe.exec(str)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(str.slice(last, m.index)));
+      const strong = document.createElement("strong");
+      strong.textContent = m[1];
+      parent.appendChild(strong);
+      last = boldRe.lastIndex;
+    }
+    if (last < str.length) parent.appendChild(document.createTextNode(str.slice(last)));
+  }
+
   function renderRichParagraph(text) {
     const p = document.createElement("p");
     const regex = /\{\{(var|ply|sq):([^}|]+)\|([^}]+)\}\}/g;
@@ -961,7 +990,7 @@
     let match;
 
     while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) p.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      if (match.index > lastIndex) appendStyledText(p, text.slice(lastIndex, match.index));
       const [, kind, payload, label] = match;
 
       if (kind === "var") {
@@ -1009,7 +1038,7 @@
       lastIndex = regex.lastIndex;
     }
 
-    if (lastIndex < text.length) p.appendChild(document.createTextNode(text.slice(lastIndex)));
+    if (lastIndex < text.length) appendStyledText(p, text.slice(lastIndex));
     return p;
   }
 
@@ -1193,12 +1222,16 @@
     return headers.join("\n") + "\n\n" + parts.join(" ");
   }
 
-  // ==================== TOC Drawer (driven by catalog.js) ====================
+  // ==================== TOC Drawer & Prev/Next Game Nav ====================
   function buildTocDrawer() {
-    const bookMeta = (window.CHESS_BOOK_CATALOG || []).find((b) => b.id === "logical-chess");
+    const bookId = params.get("book") || "logical-chess";
+    const bookMeta = (window.CHESS_BOOK_CATALOG || []).find((b) => b.id === bookId) ||
+      (window.CHESS_BOOK_CATALOG || [])[0];
     const chapters = bookMeta ? bookMeta.chapters : [];
 
     el.tocList.innerHTML = "";
+    const flatReady = [];
+
     chapters.forEach((sec) => {
       const h = document.createElement("div");
       h.className = "toc-chapter-title";
@@ -1206,13 +1239,47 @@
       el.tocList.appendChild(h);
 
       sec.games.forEach((g) => {
-        const div = document.createElement("div");
-        div.className = "toc-item " + (g.ready ? "available" : "upcoming");
-        div.innerHTML = `<span>对局 ${g.num} · ${g.title}</span><span class="toc-badge">${g.ready ? "当前" : g.meta}</span>`;
-        if (g.ready) div.onclick = closeToc;
-        el.tocList.appendChild(div);
+        if (g.ready) flatReady.push(g);
+        const isCurrent = g.id === game.id;
+        const item = document.createElement(g.ready && !isCurrent ? "a" : "div");
+        item.className =
+          "toc-item " +
+          (isCurrent ? "available" : g.ready ? "ready-link" : "upcoming");
+        if (g.ready && !isCurrent) {
+          item.href = `reader.html?book=${bookId}&game=${g.id}`;
+          item.style.textDecoration = "none";
+          item.style.cursor = "pointer";
+        }
+        item.innerHTML = `<span>对局 ${g.num} · ${g.title}</span><span class="toc-badge">${
+          isCurrent ? "当前" : g.ready ? "可阅读" : g.meta
+        }</span>`;
+        if (isCurrent) item.onclick = closeToc;
+        el.tocList.appendChild(item);
       });
     });
+
+    // Populate prev/next game buttons in colophon
+    const navWrap = document.getElementById("colophon-game-nav");
+    if (navWrap) {
+      navWrap.innerHTML = "";
+      const curIdx = flatReady.findIndex((g) => g.id === game.id);
+      if (curIdx > 0) {
+        const prev = flatReady[curIdx - 1];
+        const a = document.createElement("a");
+        a.className = "ui-btn";
+        a.href = `reader.html?book=${bookId}&game=${prev.id}`;
+        a.textContent = `← 上一局：对局 ${prev.num} · ${prev.title}`;
+        navWrap.appendChild(a);
+      }
+      if (curIdx >= 0 && curIdx < flatReady.length - 1) {
+        const next = flatReady[curIdx + 1];
+        const a = document.createElement("a");
+        a.className = "ui-btn ui-btn-primary";
+        a.href = `reader.html?book=${bookId}&game=${next.id}`;
+        a.textContent = `下一局：对局 ${next.num} · ${next.title} →`;
+        navWrap.appendChild(a);
+      }
+    }
   }
 
   function openToc() {
@@ -1359,4 +1426,4 @@
   buildTocDrawer();
   syncUI({ scrollBook: false });
   checkLocalEngine();
-})();
+};
