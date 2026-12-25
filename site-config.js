@@ -6,6 +6,7 @@ window.CHESS_SITE_CONFIG = {
   siteName: "拆棋书房",
   siteTagline: "互动国际象棋书库",
   githubRepo: "marvcks/logical-chess-book",
+  bilibiliUrl: "https://space.bilibili.com/1518154530",
 
   // 微信赞赏弹窗配置
   sponsor: {

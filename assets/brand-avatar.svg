@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 2x2 Editorial Chessboard Quadrant Background -->
+  <rect x="0" y="0" width="512" height="512" fill="#F7F2E7"/>
+  <rect x="512" y="0" width="512" height="512" fill="#1D6F5A"/>
+  <rect x="0" y="512" width="512" height="512" fill="#E6DAC4"/>
+  <rect x="512" y="512" width="512" height="512" fill="#F7F2E7"/>
+
+  <!-- Subtle inner circle framing ring (shows cleanly inside Bilibili circular crop) -->
+  <circle cx="512" cy="512" r="452" fill="none" stroke="#FFF8EB" stroke-opacity="0.38" stroke-width="5"/>
+
+  <!-- Vermilion 4-point tactical spark in top-right emerald quadrant -->
+  <path d="M748 228 C748 268 761 281 801 281 C761 281 748 294 748 334 C748 294 735 281 695 281 C735 281 748 268 748 228 Z" fill="#A03527" stroke="#FFF8EB" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Crisp sculptural Knight facing right, optically centered in circle -->
+  <g transform="translate(849, 134) scale(-15.5, 15.5)">
+    <!-- Ivory halo outline separating cleanly from emerald & parchment quadrants -->
+    <g fill="#FFF8EB" stroke="#FFF8EB" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/>
+      <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/>
+    </g>
+    <!-- Deep espresso knight silhouette -->
+    <g fill="#392B25" stroke="#392B25" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/>
+      <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/>
+    </g>
+    <!-- Crisp ivory mane, nostril & eye accents -->
+    <path d="M9.5 25.5a.55.55 0 1 1-1.1 0 .55.55 0 1 1 1.1 0zm5.433-9.75a.55 1.6 30 1 1-.95-.55.55 1.6 30 1 1 .95.55z" fill="#FFF8EB" stroke="none"/>
+    <path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.35l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#FFF8EB" stroke="none"/>
+  </g>
+</svg>
