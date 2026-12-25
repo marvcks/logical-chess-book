@@ -20,7 +20,7 @@ window.CHESS_SITE_CONFIG = {
   // 方式 B：前往 https://formspree.io 新建表单拿到 https://formspree.io/f/xxxxxx，填到下面
   // 未填写时，提交后会自动提供「一键提交 GitHub Issue」和「复制反馈内容」兜底，不丢失用户意见。
   feedback: {
-    web3formsKey: "",
+    web3formsKey: "f6cf46a8-249c-4c99-b4d2-14c02896f85d",
     formspreeEndpoint: "",
   },
 };
