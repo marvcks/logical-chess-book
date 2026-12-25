@@ -1400,6 +1400,25 @@ window.initChessBookReader = function (requestedGameId) {
   el.tocClose.onclick = closeToc;
   el.tocBackdrop.onclick = closeToc;
 
+  // Portrait mobile rotate hint dismiss (persists for current session)
+  const rotateHint = document.getElementById("rotate-hint");
+  const rotateClose = document.getElementById("rotate-hint-close");
+  if (rotateHint && rotateClose) {
+    try {
+      if (sessionStorage.getItem("chessbook_hide_rotate_hint") === "1") {
+        rotateHint.classList.add("dismissed");
+      }
+    } catch (_) {}
+    rotateClose.onclick = () => {
+      rotateHint.classList.add("dismissed");
+      try { sessionStorage.setItem("chessbook_hide_rotate_hint", "1"); } catch (_) {}
+    };
+  }
+
+  // Trigger Chessground redraw smoothly when device rotates between portrait and landscape
+  window.addEventListener("orientationchange", () => setTimeout(() => cg.redrawAll(), 120));
+  window.addEventListener("resize", () => cg.redrawAll());
+
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
     if (e.key === "ArrowLeft") { e.preventDefault(); stepBackward(); }

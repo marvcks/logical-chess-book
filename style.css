@@ -1478,8 +1478,181 @@ body.hide-inline-eval .move-eval-pill {
   color: #fff;
 }
 
+/* ==================== Mobile Portrait Rotate Hint ==================== */
+.rotate-hint {
+  display: none;
+  background: #2b241d;
+  color: #f8f3e8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rotate-hint.dismissed {
+  display: none !important;
+}
+
+.rotate-hint-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.rotate-hint-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.rotate-hint-text {
+  flex: 1;
+}
+
+.rotate-hint-text strong {
+  color: #f6c46a;
+}
+
+.rotate-hint-close {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 /* ==================== Responsive ==================== */
-@media (max-width: 1024px) {
+
+/* 1. Landscape Mobile & Small Landscape Tablets: ALWAYS Side-by-Side (Board Left, Book Right!) */
+@media (orientation: landscape) and (max-width: 1024px) {
+  .site-topbar {
+    height: 44px;
+  }
+
+  .site-topbar-inner {
+    padding: 0 12px;
+  }
+
+  .reader-crumb {
+    display: none;
+  }
+
+  .ui-btn {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .status-pill {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .reader-workspace {
+    grid-template-columns: minmax(260px, 46vw) minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 12px;
+    height: calc(100dvh - 44px);
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .board-stage {
+    position: static;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+    gap: 8px;
+  }
+
+  .stage-panel {
+    padding: 6px 8px;
+  }
+
+  .player-bar {
+    padding: 1px 2px 4px;
+  }
+
+  .player-bar-bottom {
+    padding: 4px 2px 1px;
+  }
+
+  .player-name {
+    font-size: 12px;
+  }
+
+  .eval-bar-wrap {
+    width: 20px;
+  }
+
+  .board-shell {
+    width: min(100%, calc(100dvh - 148px), 380px);
+    min-width: 180px;
+  }
+
+  .controls-row {
+    margin-top: 5px;
+  }
+
+  .ctrl-btn {
+    height: 26px;
+    min-width: 28px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .engine-panel {
+    padding: 8px 9px;
+  }
+
+  .book-sheet-wrap {
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+  }
+
+  .book-sheet {
+    padding: 16px 18px 28px;
+    min-height: 100%;
+  }
+
+  .opener-title {
+    font-size: 20px;
+  }
+
+  .opener-sub {
+    font-size: 12px;
+  }
+
+  .reader-tip-inline {
+    display: none;
+  }
+
+  .move-card {
+    padding: 12px 10px 12px 14px;
+    margin: 0 -10px;
+  }
+
+  .move-san-btn {
+    font-size: 16.5px;
+  }
+
+  .move-body p {
+    font-size: 14px;
+    line-height: 1.74;
+  }
+}
+
+/* 2. Portrait Tablets & Portrait Mobile: Stack Board on Top + Show Landscape Hint on Mobile */
+@media (orientation: portrait) and (max-width: 1024px) {
   .reader-workspace {
     grid-template-columns: 1fr;
     padding: 14px;
@@ -1503,20 +1676,59 @@ body.hide-inline-eval .move-eval-pill {
   }
 }
 
-@media (max-width: 640px) {
-  .reader-crumb {
+@media (orientation: portrait) and (max-width: 767px) {
+  .rotate-hint {
+    display: block;
+  }
+}
+
+/* 3. Very narrow windows regardless of orientation */
+@media (max-width: 540px) {
+  .reader-workspace {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+    padding: 10px;
+    gap: 14px;
+  }
+
+  .board-stage,
+  .book-sheet-wrap {
+    height: auto;
+    overflow: visible;
+  }
+
+  .board-shell {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .reader-crumb,
+  .status-pill {
     display: none;
   }
-  .status-pill {
-    max-width: 130px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+
+  .site-topbar-inner {
+    padding: 0 10px;
+    gap: 6px;
   }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 5px;
+  }
+
+  .ui-btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
   .opener-title {
-    font-size: 22px;
+    font-size: 21px;
   }
+
   .move-card {
-    padding: 15px 12px 15px 14px;
-    margin: 0 -10px;
+    padding: 14px 10px 14px 12px;
+    margin: 0 -8px;
   }
 }

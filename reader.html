@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="vendor/chessground.base.css" />
   <link rel="stylesheet" href="vendor/chessground.brown.css" />
   <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
-  <link rel="stylesheet" href="shared.css?v=20261225b" />
-  <link rel="stylesheet" href="style.css?v=20261225b" />
+  <link rel="stylesheet" href="shared.css?v=20261225d" />
+  <link rel="stylesheet" href="style.css?v=20261225d" />
 </head>
 <body data-board-theme="walnut">
   <!-- Unified Minimal Topbar -->
@@ -119,6 +119,15 @@
       </div>
     </div>
   </header>
+
+  <!-- Portrait Mobile Rotate Hint Banner (CSS only shows on narrow portrait screens) -->
+  <div id="rotate-hint" class="rotate-hint" role="status">
+    <div class="rotate-hint-inner">
+      <span class="rotate-hint-icon" aria-hidden="true">📱↻</span>
+      <span class="rotate-hint-text">建议<strong>横屏浏览</strong>：左侧棋盘、右侧讲解，边看边拆棋体验更佳</span>
+      <button type="button" id="rotate-hint-close" class="rotate-hint-close" aria-label="关闭横屏提示">知道了</button>
+    </div>
+  </div>
 
   <!-- Main Reader Workspace -->
   <main class="reader-workspace">
@@ -310,12 +319,12 @@
     </div>
   </aside>
 
-  <script src="site-config.js?v=20261225b"></script>
-  <script src="data/catalog.js?v=20261225b"></script>
+  <script src="site-config.js?v=20261225c"></script>
+  <script src="data/catalog.js?v=20261225c"></script>
   <script src="vendor/chess-bundle.js"></script>
-  <script src="browser-engine.js?v=20261225b"></script>
-  <script src="shared.js?v=20261225b"></script>
-  <script src="app.js?v=20261225b"></script>
+  <script src="browser-engine.js?v=20261225c"></script>
+  <script src="shared.js?v=20261225c"></script>
+  <script src="app.js?v=20261225c"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
