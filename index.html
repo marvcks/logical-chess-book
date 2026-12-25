@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>国际象棋思考逻辑详解 · 互动拆棋书</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b83b2a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23fffdf9'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/chessground.base.css" />
+  <link rel="stylesheet" href="vendor/chessground.brown.css" />
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-board-theme="walnut">
+  <!-- Top App Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="toc-toggle" class="icon-btn toc-btn" title="书籍目录" aria-label="书籍目录">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span>目录</span>
+        </button>
+        <div class="brand-titles">
+          <span class="book-kicker">《国际象棋思考逻辑详解》互动版</span>
+          <span class="crumb-sep">/</span>
+          <span class="book-chapter" id="header-chapter">第一章 · 王翼进攻</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="engine-status-pill" class="status-pill status-cached" title="引擎连接状态">
+          <span class="status-dot"></span>
+          <span id="engine-status-text">深度 18 预置引擎</span>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="棋盘配色">
+          <button class="theme-chip active" data-theme="walnut" title="胡桃木棋盘">胡桃</button>
+          <button class="theme-chip" data-theme="brown" title="经典棕色">经典</button>
+          <button class="theme-chip" data-theme="sage" title="鼠尾草绿">青瓷</button>
+        </div>
+
+        <button id="btn-sound" class="icon-btn active" title="落子音效" aria-label="落子音效">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="btn-help" class="icon-btn" title="快捷键与操作指南" aria-label="快捷键与操作指南">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- LEFT STICKY STAGE: Board + Controls + Stockfish Engine -->
+    <section class="board-stage" aria-label="交互式棋盘与引擎拆棋区">
+      <div class="stage-card">
+        <!-- Top Player Bar -->
+        <div class="player-bar" id="player-top">
+          <div class="player-info">
+            <span class="piece-dot black-dot" id="top-dot"></span>
+            <span class="player-name" id="top-name">泰克曼 (Teichmann)</span>
+            <span class="turn-badge" id="top-turn" hidden>行棋</span>
+          </div>
+          <div class="material-strip" id="top-material"></div>
+        </div>
+
+        <!-- Eval Bar + Chessground Board -->
+        <div class="board-row">
+          <div class="eval-bar-wrap" id="eval-bar-wrap" title="Stockfish 实时局势评估">
+            <div class="eval-bar" id="eval-bar">
+              <div class="eval-bar-white" id="eval-bar-white" style="height: 53%;"></div>
+              <span class="eval-label eval-label-top" id="eval-label-top"></span>
+              <span class="eval-label eval-label-bottom" id="eval-label-bottom">+0.3</span>
+            </div>
+          </div>
+
+          <div class="board-shell">
+            <div id="chessboard" class="cg-wrap"></div>
+            <!-- Promotion Modal Overlay -->
+            <div id="promo-overlay" class="promo-overlay" hidden>
+              <div class="promo-dialog">
+                <div class="promo-title">选择升变棋子</div>
+                <div class="promo-choices" id="promo-choices"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Bar -->
+        <div class="player-bar" id="player-bottom">
+          <div class="player-info">
+            <span class="piece-dot white-dot" id="bottom-dot"></span>
+            <span class="player-name" id="bottom-name">冯·谢夫 (Von Scheve)</span>
+            <span class="turn-badge" id="bottom-turn">行棋</span>
+          </div>
+          <div class="material-strip" id="bottom-material"></div>
+        </div>
+
+        <!-- Variation / Free Analysis Banner -->
+        <div id="branch-banner" class="branch-banner" hidden>
+          <div class="branch-header">
+            <div class="branch-title-wrap">
+              <span class="branch-tag" id="branch-tag">变例演练</span>
+              <span class="branch-desc" id="branch-desc"></span>
+            </div>
+            <div class="branch-actions">
+              <button id="btn-branch-back" class="mini-btn" title="回退一步">回退</button>
+              <button id="btn-return-main" class="mini-btn mini-btn-accent" title="回到主线 (Esc)">↩ 回到主线</button>
+            </div>
+          </div>
+          <div id="branch-moves" class="branch-moves"></div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="controls-row">
+          <div class="nav-group">
+            <button id="btn-first" class="ctrl-btn" title="回到开局 (↑)">⏮</button>
+            <button id="btn-prev" class="ctrl-btn" title="上一步 (←)">◀</button>
+            <button id="btn-play" class="ctrl-btn ctrl-btn-play" title="自动播放 (Space)">▶</button>
+            <button id="btn-next" class="ctrl-btn" title="下一步 (→)">▶</button>
+            <button id="btn-last" class="ctrl-btn" title="跳到终局 (↓)">⏭</button>
+          </div>
+
+          <div class="util-group">
+            <button id="btn-flip" class="ctrl-btn" title="翻转棋盘 (F)">⇅ 翻转</button>
+            <button id="toggle-book-arrows" class="toggle-pill active" title="显示书中讲解箭头">书本箭头</button>
+            <button id="toggle-engine-arrow" class="toggle-pill active" title="显示引擎最佳着法箭头">引擎箭头</button>
+            <button id="toggle-eval-bar" class="toggle-pill active" title="显示或隐藏左侧评估条">评估条</button>
+          </div>
+        </div>
+
+        <div class="board-hint">
+          💡 可直接<strong>拖拽或点击棋子</strong>自由拆棋，右键可画辅助箭头；按 <kbd>←</kbd> <kbd>→</kbd> 翻步，<kbd>Esc</kbd> 回到主线
+        </div>
+      </div>
+
+      <!-- Stockfish Engine Panel -->
+      <div class="engine-card">
+        <div class="engine-header">
+          <div class="engine-title-left">
+            <label class="switch" title="开关引擎分析">
+              <input type="checkbox" id="engine-enabled" checked />
+              <span class="slider"></span>
+            </label>
+            <span class="engine-name">Stockfish 引擎拆棋</span>
+            <span class="engine-score-big" id="engine-score-big">+0.3</span>
+            <span class="engine-depth-badge" id="engine-depth-badge">深度 18</span>
+            <span class="engine-spinner" id="engine-spinner" hidden></span>
+          </div>
+          <div class="engine-controls-right">
+            <select id="engine-depth-select" class="depth-select" title="实时拆棋搜索深度">
+              <option value="16">深度 16 (快)</option>
+              <option value="18" selected>深度 18 (标准)</option>
+              <option value="22">深度 22 (精算)</option>
+            </select>
+            <button id="btn-reanalyze" class="mini-btn" title="强制用本地引擎重新计算当前局面">重算</button>
+          </div>
+        </div>
+
+        <div id="engine-lines" class="engine-lines"></div>
+        <div id="engine-offline-tip" class="engine-offline-tip" hidden></div>
+
+        <!-- Advantage Sparkline Graph -->
+        <div class="chart-section">
+          <div class="chart-header">
+            <span class="chart-title">全局胜率走势图</span>
+            <span class="chart-sub" id="chart-ply-label">起始局面 · 第 0 / 34 步</span>
+          </div>
+          <div id="eval-chart-wrap" class="eval-chart-wrap" title="点击走势图任意位置跳转对应着法"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SCROLLABLE BOOK COLUMN -->
+    <section class="book-column" aria-label="互动棋书正文">
+      <div class="book-header-card">
+        <div class="game-meta-top">
+          <span class="chapter-pill" id="book-chapter-pill">第一章 · 王翼进攻</span>
+          <span class="eco-pill" id="book-eco-pill">C50 · 瑞高钢琴变例</span>
+          <span class="result-pill" id="book-result-pill">0-1</span>
+        </div>
+        <h1 class="game-title" id="book-game-title">对局 1 · 冯·谢夫 － 泰克曼</h1>
+        <div class="game-subtitle" id="book-game-sub">柏林 1907 · 欧文·切尔涅夫 著</div>
+
+        <div class="book-tabs-row">
+          <div class="tab-group" role="tablist">
+            <button class="tab-btn active" data-tab="read" role="tab" aria-selected="true">📖 互动精读</button>
+            <button class="tab-btn" data-tab="pgn" role="tab" aria-selected="false">♟️ 棋谱总览</button>
+          </div>
+          <label class="inline-check" title="在正文着法旁显示引擎分值">
+            <input type="checkbox" id="toggle-inline-eval" checked />
+            <span>显示着法评分</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab 1: Interactive Book Reading -->
+      <div id="tab-read" class="book-reader">
+        <article id="book-content" class="book-content"></article>
+      </div>
+
+      <!-- Tab 2: Compact Move Sheet & Export -->
+      <div id="tab-pgn" class="pgn-panel" hidden>
+        <div class="pgn-card">
+          <div class="pgn-toolbar">
+            <span class="pgn-toolbar-title">主线棋谱（点击任意着法跳转）</span>
+            <div class="pgn-export-btns">
+              <button id="btn-copy-fen" class="mini-btn">复制当前 FEN</button>
+              <button id="btn-copy-pgn" class="mini-btn">复制 PGN</button>
+              <a id="btn-lichess-open" class="mini-btn" target="_blank" rel="noopener">Lichess 打开 ↗</a>
+            </div>
+          </div>
+          <div id="pgn-grid" class="pgn-grid"></div>
+          <div class="fen-box">
+            <span class="fen-label">当前 FEN</span>
+            <code id="current-fen-code" class="fen-code"></code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-out Table of Contents Drawer -->
+  <div id="toc-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="toc-drawer" class="toc-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-kicker">全书结构预览</div>
+        <h2 class="drawer-title">国际象棋思考逻辑详解</h2>
+      </div>
+      <button id="toc-close" class="icon-btn" aria-label="关闭目录">✕</button>
+    </div>
+    <div class="drawer-body" id="toc-list"></div>
+  </aside>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>互动棋书使用指南</h3>
+        <button id="help-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul class="help-list">
+          <li><strong>点击正文着法 / 变例芯片</strong>：点击书里提到的任何着法（如 <code>2...f6</code>、<code>5.d4</code>、<code>16.Re1</code>），棋盘立即演练该变例并展示引擎评估。</li>
+          <li><strong>直接在棋盘上拆棋</strong>：随时拖动或点击棋子走你自己的想法，自动进入「自由拆棋」分支，随时可点「回到主线」或按 <kbd>Esc</kbd> 返回阅读。</li>
+          <li><strong>点击引擎推荐变例</strong>：在下方 Stockfish 面板中，点击 Top 3 推荐着法中的任意一步，即可直接在棋盘上摆出引擎的后续攻防！</li>
+          <li><strong>悬停格子标记</strong>：把鼠标移到正文中的格子标记（如 <code>f7</code>、<code>g3</code>）上，棋盘上会即时高亮该格。</li>
+          <li><strong>键盘快捷键</strong>：<kbd>←</kbd> / <kbd>→</kbd> 上下步，<kbd>↑</kbd> / <kbd>↓</kbd> 开局/终局，<kbd>Space</kbd> 自动播放，<kbd>F</kbd> 翻转棋盘，<kbd>Esc</kbd> 回到主线。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/chess-bundle.js"></script>
+  <script src="data/game01.js"></script>
+  <script src="browser-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
