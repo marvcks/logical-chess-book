@@ -1303,6 +1303,7 @@ window.initChessBookReader = function (requestedGameId) {
     highlightActiveBookCard(opts.scrollBook !== false);
     renderEvalChart();
     requestEngineAnalysis(false);
+    if (!state.autoPlayTimer) window.ChessReadingStats?.position?.(state.mode, state.mainPly);
   }
 
   // ==================== Event Wiring ====================
@@ -1447,5 +1448,6 @@ window.initChessBookReader = function (requestedGameId) {
   buildPgnGrid();
   buildTocDrawer();
   syncUI({ scrollBook: false });
+  window.ChessReadingStats?.startGame(game.id);
   checkLocalEngine();
 };

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="vendor/chessground.base.css" />
   <link rel="stylesheet" href="vendor/chessground.brown.css" />
   <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
-  <link rel="stylesheet" href="shared.css?v=20261225f" />
+  <link rel="stylesheet" href="shared.css?v=20261225g" />
   <link rel="stylesheet" href="style.css?v=20261225f" />
 </head>
 <body data-board-theme="walnut">
@@ -280,6 +280,11 @@
               </button>
               <a class="ui-btn" href="index.html">← 返回书架</a>
             </div>
+            <details id="reading-stats" hidden>
+              <summary>访问统计说明</summary>
+              <p>本站向 GoatCounter 发送页面名称和阅读进度事件，不发送具体走法或反馈内容。统计功能在本机保存统计偏好和最近一次有效阅读的日期，用于判断跨日再读。<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">服务隐私说明</a></p>
+              <button type="button" class="ui-btn"></button>
+            </details>
           </footer>
         </div>
 
@@ -319,12 +324,13 @@
     </div>
   </aside>
 
-  <script src="site-config.js?v=20261225c"></script>
+  <script src="site-config.js?v=20261225g"></script>
+  <script src="reading-stats.js?v=20261225g"></script>
   <script src="data/catalog.js?v=20261225c"></script>
   <script src="vendor/chess-bundle.js"></script>
   <script src="browser-engine.js?v=20261225c"></script>
   <script src="shared.js?v=20261225c"></script>
-  <script src="app.js?v=20261225f"></script>
+  <script src="app.js?v=20261225g"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);

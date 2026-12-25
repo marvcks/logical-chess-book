@@ -499,3 +499,24 @@ a {
     display: none;
   }
 }
+
+#reading-stats {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+#reading-stats[open] {
+  flex-basis: 100%;
+  max-width: 40em;
+  margin: 12px auto;
+}
+
+#reading-stats summary {
+  cursor: pointer;
+}
+
+.book-colophon #reading-stats {
+  margin-top: 14px;
+}
