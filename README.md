@@ -44,6 +44,6 @@
 
 按 Jesús de la Villa 的 *100 Endgames You Must Know* 增订版编排，覆盖 100 个编号残局。目录沿用原书章号，跳过独立测试章。每例包括中文导读、PDF 页码、可切换的棋图和书中着法选段。演示中也有反例。用左右键回放，点击或拖动棋子试走，重置返回当前变化。收藏和已读记录保存在本机。
 
-选择“对照英文原书”可在本机载入匹配的 2015 年增订版 EPUB。只在当前页面读取文件，刷新后需要重选。着法按棋图和回合对齐，部分变化只收录可识别片段。原文、PDF、EPUB 和 MinerU 全书解析文件均保留在本地。
+着法按棋图和回合对齐，部分变化只收录可识别片段。原文、PDF、EPUB 和 MinerU 全书解析文件均保留在本地。
 
 在安装了 python-chess 的环境中运行 `python3 verify_endgames.py` 校验棋图、走法和原文跳转索引。运行 `python3 -m http.server 8080` 后访问 `http://localhost:8080/endgames.html`。

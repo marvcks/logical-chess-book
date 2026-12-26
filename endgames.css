@@ -97,9 +97,6 @@ input{width:75px}
  main{margin-top:10px;grid-template-columns:.95fr 1.05fr}
  .book{display:none}
 }
-#original{padding:10px 0 15px}
-#original summary{font-size:13px;color:var(--muted)}
-#epub{width:100%;font-size:13px;padding:7px}
 #contents summary{gap:7px}
 #contents summary:before{font-family:var(--font-mono);color:var(--muted)}
 #board coords.ranks coord:nth-child(odd){color:#fff4dc}
@@ -117,16 +114,7 @@ input{width:75px}
 .picks select:disabled{opacity:1;cursor:default}
 #status{font-size:13px;margin:8px 0}
 #route{font-size:14px}
-#original{margin-top:18px;padding-bottom:0}
-#prose{overflow-wrap:anywhere}
-#prose p{font:18px/1.6 Georgia,serif;color:#34362d}
-#prose .cap{font:italic 15px Georgia,serif;color:var(--muted);margin:5px 0}
-#prose>button{margin-top:15px}
-#prose p button{font:600 16px Georgia,serif;color:var(--green);background:var(--mint);border:0;padding:2px 4px;border-radius:3px}
-#prose p button:is(.active,:hover){color:white;background:var(--green)}
-#error{color:#8d3c11}
 #moves button{font-size:14px}
 #contents button.done::before{content:"✓ ";font-size:11px}
 #switch{margin-left:auto;font-size:13px;padding:5px 11px}
 #hint{margin:0 0 15px;color:var(--green);font-weight:600}
-#prose img{display:block;max-width:100%;margin:16px auto}
