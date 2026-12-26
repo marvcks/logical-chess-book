@@ -59,7 +59,7 @@
         <div class="book-info">
           <div class="book-meta-row">
             <span class="book-status-badge ${isLive ? "badge-live" : "badge-upcoming"}">
-              ${isLive ? `${isComplete ? "已完结" : "连载中"} · ${book.readyCount}/${book.totalCount} 局` : "筹备中"}
+              ${isLive ? `${isComplete ? "已完结" : "连载中"} · ${book.readyCount}/${book.totalCount} ${book.unit || "局"}` : "筹备中"}
             </span>
             <span class="book-cat-tag">${book.level}</span>
           </div>
@@ -73,7 +73,7 @@
               ? `<div class="book-progress-wrap">
                    <div class="progress-labels">
                      <span>当前已交互化进度</span>
-                     <span>${book.readyCount} / ${book.totalCount} 局</span>
+                     <span>${book.readyCount} / ${book.totalCount} ${book.unit || "局"}</span>
                    </div>
                    <div class="progress-track">
                      <div class="progress-fill" style="width:${pct}%"></div>

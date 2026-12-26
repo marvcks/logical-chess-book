@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>必须掌握的 100 个残局 · 练习册｜拆棋书房</title>
+  <link rel="icon" href="assets/brand-avatar.png">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="endgames.css">
+</head>
+<body>
+<header><div class="bar">
+  <a href="index.html" class="brand"><img src="assets/brand-avatar.png" alt="" width="30" height="30">拆棋书房</a>
+  <span class="book">必须掌握的 100 个残局 <small>练习册</small></span>
+  <button id="open"><b>☰</b> 练习目录</button>
+</div></header>
+<main>
+  <section class="desk" aria-label="练习棋盘">
+    <div class="row boardtop"><strong id="turn"></strong><button id="flip" title="翻转棋盘">⇅　翻转</button></div>
+    <div class="frame"><div id="board"></div></div>
+    <div class="controls">
+      <button id="reset" title="回到题图" aria-label="回到题图">↺ <small>重置</small></button>
+      <button id="prev" title="上一步（←）" aria-label="上一步">‹</button>
+      <button id="play" aria-label="播放当前路线">▶</button>
+      <button id="next" title="下一步（→）" aria-label="下一步">›</button>
+      <button id="copy">复制 FEN</button>
+    </div>
+  </section>
+  <article>
+    <div class="row chapter"><button id="chapter"></button><button id="star" aria-pressed="false"></button></div>
+    <div class="eyebrow" id="number"></div>
+    <h1 id="prompt"></h1>
+    <div id="options" class="wrap"></div>
+    <div id="status" role="status"></div>
+    <div class="actions">
+      <button id="answer" class="primary" aria-expanded="false">查看参考线</button>
+      <button id="engine" aria-pressed="false">引擎分析</button>
+    </div>
+    <section id="live" hidden></section>
+    <section id="solution" hidden>
+      <p id="note"></p>
+      <div class="row"><b>首着对比</b><small>Stockfish 19 · 白方视角</small></div>
+      <div id="lines" class="wrap"></div>
+      <small>点选首着载入整条路线。分值为有限深度估算，正值白优，负值黑优。参考线可能与原书不同。</small>
+    </section>
+    <div id="history" hidden><div class="row"><b id="route"></b><small id="step"></small></div><div id="moves" class="wrap"></div></div>
+    <details id="lesson"><summary>本章思路</summary><p id="guide"></p></details>
+    <div class="row pages"><span id="source"></span><button id="done" aria-pressed="false"></button></div>
+    <details id="original">
+      <summary>对照本地原书</summary>
+      <p>选择 2019 年英文练习册 PDF，即可在新标签页查看对应页。文件只在本机打开，刷新后需重选。</p>
+      <input id="pdf" type="file" accept="application/pdf,.pdf" aria-label="选择本地 PDF">
+      <div id="links" class="wrap" hidden>
+        <a id="questionPage" target="_blank" rel="noopener">题图</a>
+        <a id="answerPage" target="_blank" rel="noopener">解答</a>
+      </div>
+    </details>
+    <nav class="row"><button id="back">‹　上一题</button><button id="random" title="随机抽题">随机练习</button><button id="forward">下一题　›</button></nav>
+  </article>
+</main>
+<footer>Jesús de la Villa · The 100 Endgames You Must Know Workbook · New In Chess, 2019<br>中文互动练习 · 参考线从题图开始编号 · 练习记录保存在本机</footer>
+<dialog id="index">
+  <div class="row"><h2>练习目录</h2><button id="close" aria-label="关闭目录">×</button></div>
+  <div id="progress"></div><progress max="300" value="0"></progress>
+  <div class="filters"><select id="filter" aria-label="筛选"><option value="all">全部练习</option><option value="todo">未完成</option><option value="star">已收藏</option><option value="done">已完成</option></select>
+    <form id="jump"><input id="target" type="number" min="1" max="300" placeholder="题号" aria-label="题号" required><button>跳转</button></form></div>
+  <div id="contents"></div>
+</dialog>
+<dialog id="promote"><h2>选择升变棋子</h2><div class="wrap"><button value="q">后</button><button value="r">车</button><button value="b">象</button><button value="n">马</button></div></dialog>
+<script src="vendor/chess-bundle.js"></script>
+<script src="browser-engine.js"></script>
+<script src="data/endgames.js"></script>
+<script src="endgames.js"></script>
+</body></html>

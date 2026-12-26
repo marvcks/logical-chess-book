@@ -37,3 +37,13 @@
 建议每周比较各局访问和手动查看 5 个局面的趋势，再看跨日再读。事件可能重叠，不能相加当作人数。[GoatCounter 的访问量](https://www.goatcounter.com/help/sessions)按会话估算，拦截统计或禁用存储的浏览器会漏计。
 
 在自己的每个浏览器里打开一次[排除本机访问](https://marvcks.github.io/logical-chess-book/#stats-off)，避免调试时抬高数字。也可以在页尾「访问统计说明」中关闭或恢复。阅读统计只在本机保存偏好和最近有效阅读日期，不生成持久访客 ID。
+
+## 必须掌握的 100 个残局 · 练习册
+
+[进入练习册](https://marvcks.github.io/logical-chess-book/endgames.html) · [第 91 题](https://marvcks.github.io/logical-chess-book/endgames.html?n=91)
+
+对应 Jesús de la Villa 的 *The 100 Endgames You Must Know Workbook*（New In Chess，2019）。按书中 12 个主题章和堡垒附录编排 300 题。练习目录支持按题号跳转、收藏、完成筛选，进度保存在本机。选择“对照本地原书”可关联自己的 288 页版本，使用浏览器的 PDF 阅读器打开对应页。
+
+题图经棋格识别后用解答图交叉核对。第 91 题按解答校为白先，第 225 题采用题图中的 b7 白车，第 232 题修正为 Rxf3。中文问题为改编练习，预置路线由 Stockfish 19 分析，实时分析使用浏览器端 Stockfish 18。分值统一以白方为正，有限搜索可能漏掉长程防守或其他等价走法。
+
+在安装了 python-chess 的环境中运行 `python3 verify_endgames.py` 可检验题号、页码、局面、候选与完整路线。运行 `python3 -m http.server 8080` 后访问 `http://localhost:8080/endgames.html` 进行本地练习。
