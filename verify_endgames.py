@@ -6,13 +6,29 @@ import chess
 source = Path(__file__).with_name("data").joinpath("endgames.js").read_text()
 data = json.loads(source.split(" = ", 1)[1].rstrip(";\n"))
 books = data["books"]
+study = Path(__file__).with_name("data").joinpath("endgames-study.js").read_text()
+lessons = json.loads(study.split(" = ", 1)[1].rstrip(";\n"))
+assert len(lessons) == len(books)
 assert [b["n"] for b in books] == list(range(1, 101))
 figures = paths = plies = links = 0
 for book in books:
     n = book["n"]
     assert 1 <= book["page"] <= 494 and book["title"] and book["guide"] and book["lead"]
     assert any(f["lines"] for f in book["figs"]), n
-    for fig in book["figs"]:
+    examples = lessons[n - 1]
+    assert len(examples) == len(book["figs"]), n
+    for i, fig in enumerate(book["figs"]):
+        entry = examples[i]
+        assert entry["topic"] and "？" in entry["question"], (n, i)
+        assert not i or entry.get("reason"), (n, i)
+        if "alternates" in entry:
+            assert len(entry["alternates"]) == len(fig["lines"]), (n, i)
+        if "notes" in entry:
+            assert len(entry["notes"]) == len(fig["lines"][0].split()), (n, i)
+        for square in entry.get("squares", "").split():
+            chess.parse_square(square)
+        for path in fig["lines"][1:]:
+            assert not (fig["lines"][0] + " ").startswith(path + " "), (n, i)
         figures += 1
         start = chess.Board(fig["fen"])
         assert start.is_valid(), (n, fig["fen"])

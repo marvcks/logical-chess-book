@@ -40,10 +40,15 @@
 
 ## 必须掌握的 100 个残局
 
-[打开正册](https://marvcks.github.io/logical-chess-book/endgames.html) · [第 53 例 卢塞纳搭桥](https://marvcks.github.io/logical-chess-book/endgames.html?n=53)
+[打开正册](https://marvcks.github.io/logical-chess-book/endgames.html) · [第 3 课第三张图](https://marvcks.github.io/logical-chess-book/endgames.html?n=3&fig=3) · [第 53 课卢塞纳搭桥](https://marvcks.github.io/logical-chess-book/endgames.html?n=53)
 
-按 Jesús de la Villa 的 *100 Endgames You Must Know* 增订版编排，覆盖 100 个编号残局。目录沿用原书章号，跳过独立测试章。每例包括中文导读、PDF 页码、可切换的棋图和书中着法选段。演示中也有反例。用左右键回放，点击或拖动棋子试走，重置返回当前变化。收藏和已读记录保存在本机。
+按 Jesús de la Villa 的 *100 Endgames You Must Know* 增订版编排。全书有 100 课、239 个示例，章号沿用原书，跳过独立测试章。
+
+1. 先读当前棋图的问题。可直接在棋盘上试走，书中没有记录的走法不判对错。
+2. 点「看讲解」核对思路。用棋盘下的箭头或键盘左右键逐步回放。书中演示也包括反例。
+3. 有其他走法时，展开「比较其他走法」，点选一行跳到双方走法开始不同的位置。「回到分歧前」可以重试。
+4. 点「下一示例」顺序阅读，或从「本课全部示例」按主题跳转。网址中的 `n` 是课号，`fig` 是本课从 1 开始的示例序号。收藏、整课已读标记和上次读到的示例保存在本机。
 
 着法按棋图和回合对齐，部分变化只收录可识别片段。原文、PDF、EPUB 和 MinerU 全书解析文件均保留在本地。
 
-在安装了 python-chess 的环境中运行 `python3 verify_endgames.py` 校验棋图、走法和原文跳转索引。运行 `python3 -m http.server 8080` 后访问 `http://localhost:8080/endgames.html`。
+在安装了 python-chess 的环境中运行 `python3 verify_endgames.py` 校验逐图教学内容的索引、棋图、走法及原文跳转。运行 `python3 -m http.server 8080` 后访问 `http://localhost:8080/endgames.html`。

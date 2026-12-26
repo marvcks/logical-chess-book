@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css?v=100r3">
+  <link rel="stylesheet" href="endgames.css?v=100r4">
 </head>
 <body>
 <header><div class="bar">
@@ -28,23 +28,50 @@
       <button id="next" title="下一步（→）" aria-label="下一步">›</button>
       <button id="copy">复制 FEN</button>
     </div>
+    <div id="tips"><div id="coach" role="status"></div><button id="read"></button></div>
   </section>
   <article>
     <div class="row chapter"><button id="chapter"></button><button id="star" aria-pressed="false"></button></div>
-    <div class="eyebrow" id="number"></div>
-    <h1 id="title"></h1>
+    <div class="lessonHeading"><span id="number"></span><h1 id="title"></h1></div>
     <div id="english" lang="en"></div>
-    <p id="lead"></p>
-    <div class="picks">
-      <select id="figure" aria-label="选择棋图"></select>
-      <select id="variation" aria-label="选择变化"></select>
-    </div>
-    <div id="history"><div class="row"><b id="route"></b><small id="step"></small></div><div id="moves" class="wrap"></div></div>
-    <p id="hint" hidden></p>
-    <p id="guide"></p>
-    <div id="status" role="status"></div>
+    <section id="examples" aria-label="本课示例">
+      <div class="row"><strong id="count"></strong><button id="list" aria-expanded="false" aria-controls="topics">本课示例 ﹀</button></div>
+      <div id="track"></div>
+      <div id="topics" hidden></div>
+    </section>
+    <section id="study">
+      <div class="row"><h2 id="topic"></h2><small id="figure"></small></div>
+      <p id="question"></p>
+      <div id="actions">
+        <button id="reveal" class="primary" aria-expanded="false" aria-controls="explanation">看讲解</button>
+        <button id="practice">重新试走</button>
+      </div>
+      <div id="explanation" hidden>
+        <div class="note">
+          <strong id="reasonTitle"></strong>
+          <p id="guide"></p>
+          <p id="hint" hidden></p>
+        </div>
+      </div>
+      <div id="history" hidden>
+        <div class="row"><b id="route"></b><small id="step"></small></div>
+        <div id="moves" class="wrap"></div>
+        <small id="notation">! 好着　? 失误　+ 将军　# 将死</small>
+        <div class="row" id="playback">
+          <button id="advance" class="primary">下一步　›</button>
+          <button id="return">回到演示</button>
+        </div>
+      </div>
+      <details id="compare" hidden>
+        <summary id="alternatives"></summary>
+        <p>点选一行，直接看两条路线从哪一步开始不同。</p>
+        <div id="branches"></div>
+      </details>
+      <details id="lessonNote"><summary id="leadLabel">本课要点</summary><p id="lead"></p></details>
+    </section>
+    <nav class="row"><button id="back"></button><button id="forward"></button></nav>
     <div class="row pages"><span id="source"></span><button id="done" aria-pressed="false"></button></div>
-    <nav class="row"><button id="back">‹　上一例</button><button id="toc">目录</button><button id="forward">下一例　›</button></nav>
+    <div id="status" role="status"></div>
   </article>
 </main>
 <footer>Jesús de la Villa · 100 Endgames You Must Know · New In Chess<br>中文导读与书中着法选段 · 含反例和分支 · 阅读进度保存在本机</footer>
@@ -52,7 +79,7 @@
   <div class="row"><h2>全书目录</h2><button id="close" aria-label="关闭目录">×</button></div>
   <div id="progress"></div><progress max="100" value="0"></progress>
   <div class="filters"><select id="filter" aria-label="筛选"><option value="all">全部残局</option><option value="todo">未读</option><option value="star">已收藏</option><option value="done">已读</option></select>
-    <form id="jump"><input id="target" type="number" min="1" max="100" placeholder="例号" aria-label="例号" required><button>跳转</button></form></div>
+    <form id="jump"><input id="target" type="number" min="1" max="100" placeholder="课号" aria-label="课号" required><button>跳转</button></form></div>
   <div id="contents"></div>
 </dialog>
 <dialog id="promote" aria-label="选择升变棋子">
@@ -64,6 +91,7 @@
   </div>
 </dialog>
 <script src="vendor/chess-bundle.js"></script>
-<script src="data/endgames.js?v=100r1"></script>
-<script src="endgames.js?v=100r3"></script>
+<script src="data/endgames.js?v=100r4"></script>
+<script src="data/endgames-study.js?v=100r4"></script>
+<script src="endgames.js?v=100r4"></script>
 </body></html>
