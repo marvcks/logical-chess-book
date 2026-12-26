@@ -27,18 +27,22 @@
 
       const shortAuthor = book.author.split("(")[0].trim();
 
-      const quickGamesHtml =
-        isLive && book.chapters
-          ? `<div class="quick-games-row">
-               ${book.chapters[0].games
-                 .filter((g) => g.ready)
-                 .map(
-                   (g) =>
-                     `<a class="quick-game-link" href="reader.html?book=${book.id}&game=${g.id}">▶ 对局 ${g.num}：${g.title}（${g.meta}）</a>`
-                 )
-                 .join("")}
-             </div>`
-          : "";
+      const isComplete = isLive && book.readyCount === book.totalCount;
+      const quickGamesHtml = isLive && book.chapters
+        ? `<div class="chapter-index">${book.chapters.map((chapter) => {
+            const games = chapter.games.filter((game) => game.ready);
+            if (!games.length) return "";
+            return `<details class="chapter-index-section" name="contents-${book.id}">
+              <summary>${chapter.title}</summary>
+              <div class="quick-games-row">${games.map((game) =>
+                `<a class="quick-game-link" href="reader.html?book=${book.id}&game=${game.id}">
+                  <span>对局 ${game.num} · ${game.title}</span>
+                  <small>${game.meta}</small>
+                </a>`
+              ).join("")}</div>
+            </details>`;
+          }).join("")}</div>`
+        : "";
 
       card.innerHTML = `
         <div class="book-cover cover-${book.coverTheme || "vermilion"}" aria-hidden="true">
@@ -55,7 +59,7 @@
         <div class="book-info">
           <div class="book-meta-row">
             <span class="book-status-badge ${isLive ? "badge-live" : "badge-upcoming"}">
-              ${isLive ? `连载中 · ${book.readyCount}/${book.totalCount} 局` : "筹备中"}
+              ${isLive ? `${isComplete ? "已完结" : "连载中"} · ${book.readyCount}/${book.totalCount} 局` : "筹备中"}
             </span>
             <span class="book-cat-tag">${book.level}</span>
           </div>
@@ -65,7 +69,7 @@
           <p class="book-summary">${book.summary}</p>
 
           ${
-            isLive
+            isLive && !isComplete
               ? `<div class="book-progress-wrap">
                    <div class="progress-labels">
                      <span>当前已交互化进度</span>

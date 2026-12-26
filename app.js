@@ -627,6 +627,7 @@ window.initChessBookReader = function (requestedGameId) {
       el.branchBanner.className = "branch-banner mode-variation";
       el.branchTag.textContent = "书本变例";
       el.branchDesc.textContent = v.label;
+      el.branchDesc.title = v.label;
 
       v.steps.forEach((st, idx) => {
         const btn = document.createElement("button");
@@ -643,6 +644,7 @@ window.initChessBookReader = function (requestedGameId) {
       el.branchBanner.className = "branch-banner mode-free";
       el.branchTag.textContent = "自由拆棋";
       el.branchDesc.textContent = state.freeOriginLabel;
+      el.branchDesc.title = state.freeOriginLabel;
 
       state.freeSteps.forEach((st, idx) => {
         const btn = document.createElement("button");
@@ -655,6 +657,10 @@ window.initChessBookReader = function (requestedGameId) {
         };
         el.branchMoves.appendChild(btn);
       });
+    }
+    const active = el.branchMoves.querySelector(".active");
+    if (active) {
+      el.branchMoves.scrollLeft = active.offsetLeft - (el.branchMoves.clientWidth - active.offsetWidth) / 2;
     }
   }
 
@@ -1256,7 +1262,10 @@ window.initChessBookReader = function (requestedGameId) {
         item.innerHTML = `<span>对局 ${g.num} · ${g.title}</span><span class="toc-badge">${
           isCurrent ? "当前" : g.ready ? "可阅读" : g.meta
         }</span>`;
-        if (isCurrent) item.onclick = closeToc;
+        if (isCurrent) {
+          item.setAttribute("aria-current", "page");
+          item.onclick = closeToc;
+        }
         el.tocList.appendChild(item);
       });
     });
@@ -1289,6 +1298,12 @@ window.initChessBookReader = function (requestedGameId) {
     el.tocBackdrop.hidden = false;
     el.tocDrawer.classList.add("open");
     el.tocDrawer.setAttribute("aria-hidden", "false");
+    const current = el.tocList.querySelector(".available");
+    if (current) {
+      const row = current.getBoundingClientRect();
+      const list = el.tocList.getBoundingClientRect();
+      el.tocList.scrollTop += row.top - list.top - (list.height - row.height) / 2;
+    }
   }
 
   function closeToc() {

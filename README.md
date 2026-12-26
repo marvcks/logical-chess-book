@@ -1,11 +1,25 @@
 # 国际象棋思考逻辑详解 · 互动拆棋书
 
-将经典国际象棋书籍做成可点击着法、可演练变例、可借助 Stockfish 引擎实时拆棋的互动网页。
+[打开互动棋书](https://marvcks.github.io/logical-chess-book/) · 全书 33 局
+
+| 章节 | 对局 |
+| --- | --- |
+| [王翼进攻](https://marvcks.github.io/logical-chess-book/reader.html?book=logical-chess&game=game01) | 1–16 |
+| [后兵开局](https://marvcks.github.io/logical-chess-book/reader.html?book=logical-chess&game=game17) | 17–23 |
+| [国际象棋大师讲解思路](https://marvcks.github.io/logical-chess-book/reader.html?book=logical-chess&game=game24) | 24–33 |
+
+第 4–33 局按欧文·切尔涅夫著、刘瑶和施昭译的《国际象棋思考逻辑详解》整理。开局名称沿用书中分类，ECO 编码参考 [Lichess 开局库](https://github.com/lichess-org/chess-openings)匹配到的最后一个开局局面。导读、核心原则和终局演练由本站补充。书中有些威胁省略了对方的应着，标为「演示补着」的走法仅用于摆盘演示，不计入实战棋谱。其余未给出完整线路的构想保留为文字。
 
 ## 功能亮点
 - **点击正文着法 / 变例即刻摆盘**：完整保留主线讲解、候选着法对比、大师名言与核心原则卡片。
 - **内置浏览器端 Stockfish 18 引擎**：无需后端服务器，打开网页即可在浏览器本地实时拆解任意书外变例，支持点击引擎 Top 3 推荐着法直接演练。
 - **本地开发增强**：运行 `python3 server.py` 可自动切换至本机原生 Stockfish 19 加速分析。
+
+## 校验与构建
+
+安装 Python 的 `chess` 包后，在站点目录运行 `python3 verify_games.py`，可离线检查 33 局的主线、变例、正文链接、引擎推荐着法，以及 JS 和 JSON 数据是否一致。
+
+`python3 build_games_04_33.py` 用于从原始工作区重建第 4–33 局，需要上一级目录中的 `mineru-output/合并后/games` 分局书稿和 `output/chernev-v1/NN/game.pgn` 棋谱。脚本复用已有评估，缺失的局面交给本机 Stockfish 19 计算（深度 18，最多 3 条线路）。部署静态站点只需要现成的网页和数据文件。
 
 ## 阅读统计
 

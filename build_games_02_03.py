@@ -17,7 +17,7 @@ import chess
 import chess.engine
 
 STOCKFISH_PATH = "/opt/homebrew/bin/stockfish"
-OUT_DIR = Path("/Users/xhxu/Documents/chess/interactive-book/data")
+OUT_DIR = Path(__file__).resolve().parent / "data"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

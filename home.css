@@ -336,19 +336,45 @@
 }
 
 /* Quick Chapter Preview inside Featured Book */
-.quick-games-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.chapter-index {
+  width: 100%;
   margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.chapter-index-section {
+  border-top: 1px solid var(--border);
+}
+
+.chapter-index-section summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.chapter-index-section summary:hover,
+.chapter-index-section[open] summary {
+  color: var(--accent);
+}
+
+.quick-games-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 6px;
+  padding-bottom: 12px;
+}
+
+.quick-game-link small {
+  color: var(--ink-muted);
+  font-size: 11.5px;
 }
 
 .quick-game-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
   border-radius: 7px;
   font-size: 12.5px;
   text-decoration: none;
@@ -438,6 +464,7 @@
     flex-direction: column;
     align-items: flex-start;
   }
+  .book-card.featured .book-info { width: 100%; }
   .book-card.featured .book-cover {
     width: 132px;
     min-width: 132px;

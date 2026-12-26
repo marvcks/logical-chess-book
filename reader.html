@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="vendor/chessground.brown.css" />
   <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
   <link rel="stylesheet" href="shared.css?v=20261225g" />
-  <link rel="stylesheet" href="style.css?v=20261225f" />
+  <link rel="stylesheet" href="style.css?v=20261226a" />
 </head>
 <body data-board-theme="walnut">
   <!-- Unified Minimal Topbar -->
@@ -269,7 +269,7 @@
           <!-- End of Game Colophon -->
           <footer class="book-colophon">
             <div class="colophon-title" id="colophon-title">— 本局完 —</div>
-            <p class="colophon-desc">发现棋谱错漏、有功能建议，或者想提前看到下一局？欢迎随时留言告诉我。</p>
+            <p class="colophon-desc">《国际象棋思考逻辑详解》 · 欧文·切尔涅夫 著 · 刘瑶、施昭 译<br>标有「演示补着」的走法仅供演练，不计入实战棋谱。</p>
             <div class="colophon-actions" id="colophon-game-nav"></div>
             <div class="colophon-actions" style="margin-top:10px">
               <button type="button" class="ui-btn" id="btn-replay-start">↺ 从头重温本局</button>
@@ -326,18 +326,18 @@
 
   <script src="site-config.js?v=20261225g"></script>
   <script src="reading-stats.js?v=20261225g"></script>
-  <script src="data/catalog.js?v=20261225c"></script>
+  <script src="data/catalog.js?v=20261226a"></script>
   <script src="vendor/chess-bundle.js"></script>
   <script src="browser-engine.js?v=20261225c"></script>
   <script src="shared.js?v=20261225c"></script>
-  <script src="app.js?v=20261225g"></script>
+  <script src="app.js?v=20261226a"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
       var rawGame = params.get("game") || "game01";
       var safeGame = /^game\d{2}$/.test(rawGame) ? rawGame : "game01";
       var script = document.createElement("script");
-      script.src = "data/" + safeGame + ".js";
+      script.src = "data/" + safeGame + ".js?v=20261226a";
       script.onload = function () {
         if (typeof window.initChessBookReader === "function") {
           window.initChessBookReader(safeGame);
