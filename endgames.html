@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css?v=100r4">
+  <link rel="stylesheet" href="endgames.css?v=100r5">
 </head>
 <body>
 <header><div class="bar">
@@ -20,8 +20,14 @@
 <main>
   <section class="desk" aria-label="互动棋盘">
     <div class="row boardtop"><strong id="turn"></strong><button id="switch" hidden>换先</button><button id="flip" title="翻转棋盘">⇅　翻转</button></div>
-    <div class="frame"><div id="board"></div></div>
-    <div class="controls">
+    <div class="frame"><div class="surface"><div id="board"></div><div id="verdict" hidden aria-hidden="true"></div></div></div>
+    <div id="solveBar" hidden>
+      <strong id="objective"></strong>
+      <button id="undo" title="退回上一次自己走棋前">撤回</button>
+      <button id="clue">提示</button>
+      <button id="again">重来</button>
+    </div>
+    <div class="controls" id="controls">
       <button id="reset" title="回到原图" aria-label="回到原图">↺ <small>重置</small></button>
       <button id="prev" title="上一步（←）" aria-label="上一步">‹</button>
       <button id="play" aria-label="播放当前路线">▶</button>
@@ -42,10 +48,12 @@
     <section id="study">
       <div class="row"><h2 id="topic"></h2><small id="figure"></small></div>
       <p id="question"></p>
+      <div id="task" hidden><div class="row"><b id="taskTitle"></b><small id="myCount"></small></div><div id="taskNote"></div></div>
       <div id="actions">
         <button id="reveal" class="primary" aria-expanded="false" aria-controls="explanation">看讲解</button>
         <button id="practice">重新试走</button>
       </div>
+      <div id="tools" class="row"><button id="explore">自由试走</button><button id="nextPuzzle" hidden>下一题　›</button></div>
       <div id="explanation" hidden>
         <div class="note">
           <strong id="reasonTitle"></strong>
@@ -93,5 +101,6 @@
 <script src="vendor/chess-bundle.js"></script>
 <script src="data/endgames.js?v=100r4"></script>
 <script src="data/endgames-study.js?v=100r4"></script>
-<script src="endgames.js?v=100r4"></script>
+<script src="data/endgames-puzzles.js?v=100r5"></script>
+<script src="endgames.js?v=100r5"></script>
 </body></html>

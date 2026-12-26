@@ -51,3 +51,62 @@ for book in books:
             links += 1
 assert figures == 239
 print(f"{len(books)} lessons, {figures} positions, {paths} paths, {plies} plies, {links} replay links")
+
+# Walk every accepted choice and fixed opponent reply, including switched turns.
+puzzle_file = Path(__file__).with_name("data").joinpath("endgames-puzzles.js")
+puzzles = json.loads(puzzle_file.read_text().split(" = ", 1)[1].rstrip(";\n"))
+checked = set()
+decisions = answers = replies = 0
+for book in books:
+    for i, fig in enumerate(book["figs"], 1):
+        for swapped in range(2 if fig.get("switch") else 1):
+            key = f"{book['n']}-{i}-{swapped}"
+            puzzle = puzzles[key]
+            checked.add(key)
+            start = chess.Board(fig["fen"])
+            if swapped:
+                start.turn = not start.turn
+            assert start.is_valid()
+            if "start" in puzzle:
+                start.push_uci(puzzle["start"])
+            assert puzzle["goal"] in {"win", "draw", "line"}
+            assert puzzle["side"] == ("w" if start.turn else "b")
+            if "question" in puzzle:
+                assert "start" in puzzle and puzzle["question"].endswith("？"), key
+            states = [(0, start)]
+            seen = set()
+            while states:
+                j, board = states.pop()
+                assert 0 <= j < len(puzzle["nodes"]) and j not in seen, key
+                seen.add(j)
+                assert board.turn == start.turn and not board.is_game_over(), key
+                decisions += 1
+                options = puzzle["nodes"][j]["moves"]
+                assert options, (key, j)
+                for move, continuation in options.items():
+                    answers += 1
+                    after = board.copy(stack=False)
+                    after.push_uci(move)
+                    if continuation is not None:
+                        reply, target = continuation
+                        replies += 1
+                        after.push_uci(reply)
+                        if target != -1:
+                            states.append((target, after))
+            assert len(seen) == len(puzzle["nodes"]), key
+            # The first accepted move is also the hint. Following hints must
+            # never cycle back to an earlier decision in a winning exercise.
+            if puzzle["goal"] == "win":
+                board, j = start.copy(), 0
+                visited = {board.epd()}
+                while j >= 0:
+                    move, continuation = next(iter(puzzle["nodes"][j]["moves"].items()))
+                    board.push_uci(move)
+                    if continuation is None:
+                        break
+                    reply, j = continuation
+                    board.push_uci(reply)
+                    assert board.epd() not in visited, key
+                    visited.add(board.epd())
+assert checked == set(puzzles)
+print(f"{len(checked)} starts, {decisions} decisions, {answers} answers, {replies} replies")

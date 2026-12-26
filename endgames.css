@@ -219,3 +219,45 @@ nav button{min-height:42px;min-width:105px}
  #coach{flex:1;margin:0}
  #read{display:block;font-size:13px;color:var(--green);padding:8px}
 }
+
+/* Keep the verdict anchored to the played square even when the board flips. */
+.surface{position:relative;isolation:isolate}
+#verdict{
+  position:absolute;z-index:15;pointer-events:none;
+  width:5.3%;aspect-ratio:1;border-radius:50%;box-shadow:0 2px 6px #21180a61;
+  transform:translate(-50%,-50%);background:#d94747;color:white;
+}
+#verdict::before,#verdict::after{
+  position:absolute;content:"";inset:41% 13%;background:currentColor;
+  border-radius:2px;transform:rotate(45deg)
+}
+#verdict::after{transform:rotate(-45deg)}
+#verdict.good{background:#258355}
+#verdict.good::before{inset:23% 16% 31% 18%;background:none;border:solid currentColor;
+  border-width:0 0 4px 4px;transform:rotate(-45deg)}
+#verdict.good::after{display:none}
+#solveBar{display:flex;gap:6px;align-items:center;margin-top:12px}
+#solveBar button{font-size:13px;padding:8px 12px}
+#objective{margin-right:auto;color:var(--green);font-size:14px}
+#clue{color:var(--green);background:#f4f9f4}
+#task{margin:0 0 14px;padding:12px 15px;background:#edf3eb;color:var(--green);border-radius:10px}
+#taskTitle{font-size:15px}
+#taskNote{font-size:14px;line-height:1.6;margin-top:3px}
+#task[data-tone=wrong],#coach[data-tone=wrong]{background:#fce9e5;color:#9d2927}
+#task[data-tone=right],#coach[data-tone=right]{background:#dfeee1;color:#17583d}
+#coach[data-tone=hint]{background:#faedce;color:#765000}
+#tools{margin:-10px 0 10px}
+#explore{font-weight:500;font-size:13px;color:var(--muted);background:none;border-color:transparent;padding:5px 0}
+#nextPuzzle{background:var(--green);color:white}
+#moves .record{font:600 14px var(--font-mono);padding:3px 6px}
+#moves .record:last-child{background:var(--mint);color:var(--green);border-radius:5px}
+#myCount{white-space:nowrap}
+@media(max-width:700px){
+ #solveBar{gap:4px;margin-top:8px}
+ #solveBar button{padding:7px 9px}
+ #objective{font-size:13px}
+}
+@media(max-width:360px){
+ #solveBar button{padding:6px}
+ #objective{font-size:12px}
+}
