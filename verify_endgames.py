@@ -1,34 +1,37 @@
-"""Run with python-chess installed to check the workbook before publishing."""
+"""Validate every starting position, variation and in-text replay target."""
 import json
 from pathlib import Path
 import chess
 
-source = Path(__file__).parent / "data" / "endgames.js"
-data = json.loads(source.read_text(encoding="utf8").split("=", 1)[1].strip().removesuffix(";"))
-chapters = data["chapters"]
-items = data["exercises"]
-assert len(chapters) == 13 and len(items) == 300
-assert items[90]["fen"].split()[1] == "w"
-assert chess.Board(items[262]["fen"]).piece_at(chess.H2).symbol() == "B"
-total = moves = 0
-for n, item in enumerate(items, 1):
-    assert item["chapter"] == max(i for i, ch in enumerate(chapters) if n >= ch[0]), n
-    assert item["question"] and 14 <= item["page"] <= 89 and 91 <= item["answer"] <= 282, n
-    if n > 1:
-        for k in ("page", "answer"):
-            assert items[n - 2][k] <= item[k], (n, k)
-    pos = chess.Board(item["fen"])
-    assert pos.is_valid(), n
-    paths = [line[1] for line in item["lines"]]
-    roots = {path.split()[0] for path in paths}
-    assert len(roots) == len(paths) > 0 and set(item["choices"]) <= roots, n
-    total += len(paths)
-    if item.get("sample"):
-        paths.append(item["sample"])
-    for path in paths:
-        board = pos.copy()
-        for uci in path.split():
-            assert not board.is_game_over(), (n, path, uci)
-            board.push_uci(uci)
-            moves += 1
-print(f"{len(items)} exercises, {total} analysis lines, {moves} legal plies including samples")
+source = Path(__file__).with_name("data").joinpath("endgames.js").read_text()
+data = json.loads(source.split(" = ", 1)[1].rstrip(";\n"))
+books = data["books"]
+assert [b["n"] for b in books] == list(range(1, 101))
+figures = paths = plies = links = 0
+for book in books:
+    n = book["n"]
+    assert 1 <= book["page"] <= 494 and book["title"] and book["guide"] and book["lead"]
+    assert any(f["lines"] for f in book["figs"]), n
+    for fig in book["figs"]:
+        figures += 1
+        start = chess.Board(fig["fen"])
+        assert start.is_valid(), (n, fig["fen"])
+        for line in fig["lines"]:
+            paths += 1
+            board = start.copy()
+            for move in line.split():
+                board.push_uci(move)
+                plies += 1
+    for kind, key, *annotations in book["rows"]:
+        if kind == "img":
+            assert 0 <= key < len(book["figs"])
+            continue
+        assert 0 <= key < data["files"][str(book["ch"])][3]
+        end = 0
+        for a, b, i, j, step in annotations[0] if annotations else []:
+            assert end <= a < b
+            end = b
+            assert 0 < step <= len(book["figs"][i]["lines"][j].split()), n
+            links += 1
+assert figures == 239
+print(f"{len(books)} lessons, {figures} positions, {paths} paths, {plies} plies, {links} replay links")

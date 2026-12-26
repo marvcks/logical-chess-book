@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>必须掌握的 100 个残局 · 练习册｜拆棋书房</title>
+  <title>必须掌握的 100 个残局｜拆棋书房</title>
   <link rel="icon" href="assets/brand-avatar.png">
   <link rel="stylesheet" href="shared.css">
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css">
+  <link rel="stylesheet" href="endgames.css?v=100r1">
 </head>
 <body>
 <header><div class="bar">
   <a href="index.html" class="brand"><img src="assets/brand-avatar.png" alt="" width="30" height="30">拆棋书房</a>
-  <span class="book">必须掌握的 100 个残局 <small>练习册</small></span>
-  <button id="open"><b>☰</b> 练习目录</button>
+  <span class="book">必须掌握的 100 个残局 <small>增订版</small></span>
+  <button id="open"><b>☰</b> 全书目录</button>
 </div></header>
 <main>
-  <section class="desk" aria-label="练习棋盘">
-    <div class="row boardtop"><strong id="turn"></strong><button id="flip" title="翻转棋盘">⇅　翻转</button></div>
+  <section class="desk" aria-label="互动棋盘">
+    <div class="row boardtop"><strong id="turn"></strong><button id="switch" hidden>换先</button><button id="flip" title="翻转棋盘">⇅　翻转</button></div>
     <div class="frame"><div id="board"></div></div>
     <div class="controls">
-      <button id="reset" title="回到题图" aria-label="回到题图">↺ <small>重置</small></button>
+      <button id="reset" title="回到原图" aria-label="回到原图">↺ <small>重置</small></button>
       <button id="prev" title="上一步（←）" aria-label="上一步">‹</button>
       <button id="play" aria-label="播放当前路线">▶</button>
       <button id="next" title="下一步（→）" aria-label="下一步">›</button>
@@ -32,46 +32,40 @@
   <article>
     <div class="row chapter"><button id="chapter"></button><button id="star" aria-pressed="false"></button></div>
     <div class="eyebrow" id="number"></div>
-    <h1 id="prompt"></h1>
-    <div id="options" class="wrap"></div>
-    <div id="status" role="status"></div>
-    <div class="actions">
-      <button id="answer" class="primary" aria-expanded="false">查看参考线</button>
-      <button id="engine" aria-pressed="false">引擎分析</button>
+    <h1 id="title"></h1>
+    <div id="english" lang="en"></div>
+    <p id="lead"></p>
+    <div class="picks">
+      <select id="figure" aria-label="选择棋图"></select>
+      <select id="variation" aria-label="选择变化"></select>
     </div>
-    <section id="live" hidden></section>
-    <section id="solution" hidden>
-      <p id="note"></p>
-      <div class="row"><b>首着对比</b><small>Stockfish 19 · 白方视角</small></div>
-      <div id="lines" class="wrap"></div>
-      <small>点选首着载入整条路线。分值为有限深度估算，正值白优，负值黑优。参考线可能与原书不同。</small>
-    </section>
-    <div id="history" hidden><div class="row"><b id="route"></b><small id="step"></small></div><div id="moves" class="wrap"></div></div>
-    <details id="lesson"><summary>本章思路</summary><p id="guide"></p></details>
+    <div id="history"><div class="row"><b id="route"></b><small id="step"></small></div><div id="moves" class="wrap"></div></div>
+    <p id="hint" hidden></p>
+    <p id="guide"></p>
+    <div id="status" role="status"></div>
     <div class="row pages"><span id="source"></span><button id="done" aria-pressed="false"></button></div>
+    <nav class="row"><button id="back">‹　上一例</button><button id="toc">目录</button><button id="forward">下一例　›</button></nav>
     <details id="original">
-      <summary>对照本地原书</summary>
-      <p>选择 2019 年英文练习册 PDF，即可在新标签页查看对应页。文件只在本机打开，刷新后需重选。</p>
-      <input id="pdf" type="file" accept="application/pdf,.pdf" aria-label="选择本地 PDF">
-      <div id="links" class="wrap" hidden>
-        <a id="questionPage" target="_blank" rel="noopener">题图</a>
-        <a id="answerPage" target="_blank" rel="noopener">解答</a>
+      <summary id="heading">对照英文原书</summary>
+      <div id="import">
+        <p>选择 2015 年增订版 EPUB，即可在段落中点选着法，同步棋盘。文件仅在本机读取，刷新后需重新选择。</p>
+        <input id="epub" type="file" accept=".epub" aria-label="载入本地 EPUB">
+        <p id="error" role="alert"></p>
       </div>
+      <div id="prose" lang="en"></div>
     </details>
-    <nav class="row"><button id="back">‹　上一题</button><button id="random" title="随机抽题">随机练习</button><button id="forward">下一题　›</button></nav>
   </article>
 </main>
-<footer>Jesús de la Villa · The 100 Endgames You Must Know Workbook · New In Chess, 2019<br>中文互动练习 · 参考线从题图开始编号 · 练习记录保存在本机</footer>
+<footer>Jesús de la Villa · 100 Endgames You Must Know · New In Chess<br>中文导读与书中着法选段 · 含反例和分支 · 阅读进度保存在本机</footer>
 <dialog id="index">
-  <div class="row"><h2>练习目录</h2><button id="close" aria-label="关闭目录">×</button></div>
-  <div id="progress"></div><progress max="300" value="0"></progress>
-  <div class="filters"><select id="filter" aria-label="筛选"><option value="all">全部练习</option><option value="todo">未完成</option><option value="star">已收藏</option><option value="done">已完成</option></select>
-    <form id="jump"><input id="target" type="number" min="1" max="300" placeholder="题号" aria-label="题号" required><button>跳转</button></form></div>
+  <div class="row"><h2>全书目录</h2><button id="close" aria-label="关闭目录">×</button></div>
+  <div id="progress"></div><progress max="100" value="0"></progress>
+  <div class="filters"><select id="filter" aria-label="筛选"><option value="all">全部残局</option><option value="todo">未读</option><option value="star">已收藏</option><option value="done">已读</option></select>
+    <form id="jump"><input id="target" type="number" min="1" max="100" placeholder="例号" aria-label="例号" required><button>跳转</button></form></div>
   <div id="contents"></div>
 </dialog>
 <dialog id="promote"><h2>选择升变棋子</h2><div class="wrap"><button value="q">后</button><button value="r">车</button><button value="b">象</button><button value="n">马</button></div></dialog>
 <script src="vendor/chess-bundle.js"></script>
-<script src="browser-engine.js"></script>
-<script src="data/endgames.js"></script>
-<script src="endgames.js"></script>
+<script src="data/endgames.js?v=100r1"></script>
+<script src="endgames.js?v=100r1"></script>
 </body></html>
