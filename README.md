@@ -56,3 +56,15 @@
 着法按棋图和回合对齐，部分变化只收录可识别片段。原文、PDF、EPUB 和 MinerU 全书解析文件均保留在本地。
 
 在安装了 python-chess 的环境中运行 `python3 verify_endgames.py` 校验逐图教学内容的索引、棋图、走法、原文跳转及全部解题分支和应手的合法性。运行 `python3 -m http.server 8080` 后访问 `http://localhost:8080/endgames.html`。
+
+## 我难忘的 60 局棋
+
+[第一局 · 菲舍尔对谢尔温](https://marvcks.github.io/logical-chess-book/reader.html?book=fischer&game=game01) · [第 39 局 · 鲍特维尼克对菲舍尔](https://marvcks.github.io/logical-chess-book/reader.html?book=fischer&game=game39) · [第 60 局 · 菲舍尔对斯坦](https://marvcks.github.io/logical-chess-book/reader.html?book=fischer&game=game60)
+
+按 Bobby Fischer 的 *My 60 Memorable Games*（Simon and Schuster，1969 年版，原书各局导言由 Larry Evans 撰写）编排。实战谱和 ECO 取自 [PGN Mentor 的菲舍尔对局集](https://www.pgnmentor.com/files.html)，按原书目录、对手、执色、赛事和棋图核对。中文导读、关键局面讲解和年代分组由本站编写。
+
+在导读中点着法可跳到思考位置，点「看关键着法」对照实战。页码按钮直达 250 张实战图和第 39 局第 252 页的分析图。点正文里的变化进入分支，再用左右键或棋盘下的按钮回放。「回主线」返回分歧处。第 13 局的页边手写分析单独标注。
+
+互动版精选 485 条变化，只收录能定位并合法重放的片段。实战 PGN 不含分析分支。预置 Stockfish 深度 15，在分析栏可选其他深度重算。扫描件、MinerU 分页原稿和本地校对文件不随网站发布。
+
+在安装 python-chess 的环境运行 `python3 verify_fischer.py` 可校验书架索引、页码、主线、变化、正文链接及引擎线路。

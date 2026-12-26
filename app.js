@@ -28,6 +28,15 @@ window.initChessBookReader = function (requestedGameId) {
     return;
   }
 
+  const bookId = game.bookId || "logical-chess";
+  const preDepth = game.preDepth || 18;
+  document.querySelector(".drawer-title").textContent = game.bookTitle;
+  if (bookId === "fischer") {
+    document.body.classList.add("fischer");
+    document.querySelector(".colophon-desc").textContent =
+      "《My 60 Memorable Games》· 鲍比·菲舍尔著，拉里·埃文斯撰写各局导言。本站按 1969 年版编写中文导读，选录可复盘的变化。实战谱参考 PGN Mentor。";
+  }
+
   // Populate dynamic page metadata & headers from loaded game
   document.title = `${game.title} · ${game.bookTitle} · 拆棋书房`;
   const setText = (id, txt) => {
@@ -61,7 +70,7 @@ window.initChessBookReader = function (requestedGameId) {
     showEngineArrow: true,
     showEvalBar: true,
     engineEnabled: true,
-    engineDepth: 18,
+    engineDepth: preDepth,
     soundEnabled: true,
     autoPlayTimer: null,
     localEngineAvailable: false,
@@ -138,6 +147,7 @@ window.initChessBookReader = function (requestedGameId) {
     tocDrawer: document.getElementById("toc-drawer"),
     tocBackdrop: document.getElementById("toc-backdrop"),
     tocList: document.getElementById("toc-list"),
+    note: document.getElementById("position-note"),
   };
 
   // ==================== Sound Synthesizer ====================
@@ -722,7 +732,7 @@ window.initChessBookReader = function (requestedGameId) {
       el.engineStatusText.textContent = `${browserEngine.engineName} 实时拆棋`;
     } else {
       el.engineStatusPill.className = "status-pill status-cached";
-      el.engineStatusText.textContent = "预置深度 18";
+      el.engineStatusText.textContent = `预置深度 ${preDepth}`;
     }
   }
 
@@ -754,7 +764,7 @@ window.initChessBookReader = function (requestedGameId) {
     }
 
     const preKey = `pre:${fen}`;
-    if (!forceLive && depth <= 18 && state.evalCache.has(preKey)) {
+    if (!forceLive && depth <= preDepth && state.evalCache.has(preKey)) {
       state.currentEval = state.evalCache.get(preKey);
       renderEnginePanel(state.currentEval, false);
       renderShapes();
@@ -1064,7 +1074,40 @@ window.initChessBookReader = function (requestedGameId) {
     `;
     const introBody = document.createElement("div");
     introBody.className = "move-body";
+    if (game.focus) {
+      introCard.querySelector(".move-san-btn").textContent = "本局导读";
+      introCard.querySelector(".move-side-tag").textContent =
+        `原书 ${game.pages.join("–")} 页 · ${Object.keys(game.variations).length} 条变化`;
+    }
     game.intro.forEach((b) => introBody.appendChild(renderRichParagraph(b.text)));
+    if (game.focus) {
+      const links = document.createElement("div");
+      links.className = "diagram-links";
+      function jump(text, run) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.onclick = () => {
+          stopAutoPlay();
+          run();
+        };
+        links.appendChild(button);
+      }
+      jump("看关键着法", () => goToMainPly(game.focus));
+      const notation = m => m.moveNumber + (m.side === "white" ? "." : "...") + m.san;
+      const diagrams = game.moves.filter(m => m.diagramPage).map(m => ({
+        page: m.diagramPage, text: m.diagram + " · " + notation(m), run: () => goToMainPly(m.ply)
+      }));
+      for (const [vid, branch] of Object.entries(game.variations)) {
+        if (branch.diagramStep !== undefined) diagrams.push({
+          page: branch.diagramPage, text: branch.label + " · " + notation(branch.steps[branch.diagramStep]),
+          run: () => goToVariation(vid, branch.diagramStep)
+        });
+      }
+      diagrams.sort((a, b) => a.page - b.page);
+      for (const d of diagrams) jump(d.text, d.run);
+      introBody.appendChild(links);
+    }
     introCard.appendChild(introBody);
     introCard.querySelector(".move-card-head").onclick = () => goToMainPly(0, { scroll: false });
     el.bookContent.appendChild(introCard);
@@ -1075,6 +1118,8 @@ window.initChessBookReader = function (requestedGameId) {
       const card = document.createElement("section");
       card.className = "move-card";
       card.dataset.ply = String(mv.ply);
+      if (!mv.blocks.length) card.classList.add("compact-move");
+      if (mv.ply === game.focus) card.classList.add("focus-move");
 
       const prefix = mv.side === "white" ? `${mv.moveNumber}.` : `${mv.moveNumber}...`;
       const ev = state.evalCache.get(`pre:${mv.fen}`);
@@ -1089,7 +1134,7 @@ window.initChessBookReader = function (requestedGameId) {
           <span class="move-side-tag">${mv.side === "white" ? "白方" : "黑方"}</span>
           ${mv.diagram ? `<span class="diagram-tag">原书 ${mv.diagram}</span>` : ""}
         </div>
-        <span class="move-eval-pill ${evNeg ? "neg" : ""}" title="Stockfish 深度 18 评估">${evStr}</span>
+        <span class="move-eval-pill ${evNeg ? "neg" : ""}" title="Stockfish 深度 ${preDepth} 评估">${evStr}</span>
       `;
       head.onclick = () => goToMainPly(mv.ply, { scroll: false });
       card.appendChild(head);
@@ -1151,6 +1196,23 @@ window.initChessBookReader = function (requestedGameId) {
       card.appendChild(body);
       el.bookContent.appendChild(card);
     });
+
+    if (game.focus) {
+      // Keep the move and its explanation together when the reader is stacked.
+      el.bookContent.addEventListener("click", event => {
+        if (!event.target.closest("button, .move-card-head")) return;
+        stopAutoPlay();
+        requestAnimationFrame(() => {
+          if (el.note.offsetWidth && el.board.getBoundingClientRect().top < 50) {
+            el.board.scrollIntoView({ block: "center" });
+          }
+        });
+      }, true);
+      el.note.querySelector("button").onclick = () => {
+        stopAutoPlay();
+        (el.bookContent.querySelector(".active-var") || el.bookContent.querySelector(".move-card.active"))?.scrollIntoView({ block: "center" });
+      };
+    }
   }
 
   function highlightActiveBookCard(scrollIntoView = true) {
@@ -1233,7 +1295,6 @@ window.initChessBookReader = function (requestedGameId) {
 
   // ==================== TOC Drawer & Prev/Next Game Nav ====================
   function buildTocDrawer() {
-    const bookId = params.get("book") || "logical-chess";
     const bookMeta = (window.CHESS_BOOK_CATALOG || []).find((b) => b.id === bookId) ||
       (window.CHESS_BOOK_CATALOG || [])[0];
     const chapters = bookMeta ? bookMeta.chapters : [];
@@ -1316,6 +1377,17 @@ window.initChessBookReader = function (requestedGameId) {
   function syncUI(opts = {}) {
     renderBoard();
     highlightActiveBookCard(opts.scrollBook !== false);
+    if (game.focus) {
+      const active = el.bookContent.querySelector(".move-card.active");
+      const m = game.moves[state.mainPly - 1];
+      el.note.hidden = !m && state.mode === "main";
+      const caption = el.note.querySelector("p");
+      caption.textContent = state.mode === "main" && m
+        ? active.querySelector(".move-san-btn").textContent + (m.ply === game.focus
+          ? " · " + active.querySelector("p").textContent
+          : m.diagram ? " · 原书 " + m.diagram : "")
+        : "";
+    }
     renderEvalChart();
     requestEngineAnalysis(false);
     if (!state.autoPlayTimer) window.ChessReadingStats?.position?.(state.mode, state.mainPly);
@@ -1370,7 +1442,7 @@ window.initChessBookReader = function (requestedGameId) {
   el.engineDepthSelect.onchange = () => { state.engineDepth = Number(el.engineDepthSelect.value); requestEngineAnalysis(false); };
   el.btnReanalyze.onclick = () => {
     if (!state.localEngineAvailable && !(browserEngine && !browserEngine.failed)) {
-      showToast("未连接实时引擎，当前展示预置深度 18 分析");
+      showToast(`未连接实时引擎，当前展示预置深度 ${preDepth} 分析`);
     }
     requestEngineAnalysis(true);
   };
@@ -1459,10 +1531,14 @@ window.initChessBookReader = function (requestedGameId) {
   });
 
   // ==================== Init ====================
+  if (game.preDepth) {
+    el.engineDepthSelect.add(new Option("深度 " + preDepth, preDepth, true, true), 0);
+    el.engineDepthSelect.value = String(preDepth);
+  }
   buildBookContent();
   buildPgnGrid();
   buildTocDrawer();
   syncUI({ scrollBook: false });
-  window.ChessReadingStats?.startGame(game.id);
+  window.ChessReadingStats?.startGame(game.id, bookId);
   checkLocalEngine();
 };

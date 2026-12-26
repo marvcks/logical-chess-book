@@ -26,13 +26,13 @@ def step(board, record, pv=False):
         assert record["turn"] == ("white" if board.turn else "black")
 
 
-def verify(g):
+def verify(g, *, require_all_notes=True, min_depth=18):
     board = chess.Board()
     main = [board.fen()]
     assert g["initialFen"] == main[0]
     blocks = list(g["intro"])
     for ply, m in enumerate(g["moves"], 1):
-        assert m["ply"] == ply and m["blocks"], ply
+        assert m["ply"] == ply and (m["blocks"] or not require_all_notes), ply
         step(board, m)
         main.append(board.fen())
         blocks.extend(m["blocks"])
@@ -62,10 +62,10 @@ def verify(g):
             else:
                 assert 1 <= int(key) <= len(g["moves"])
                 m = g["moves"][int(key) - 1]
-            if g["gameNumber"] >= 4:
+            if not require_all_notes or g["gameNumber"] >= 4:
                 prefix = str(m["moveNumber"]) + ("." if m["side"] == "white" else "...")
                 assert label.rstrip("!?") in (m["san"], prefix + m["san"]), (key, label)
-    if g["gameNumber"] >= 4:
+    if not require_all_notes or g["gameNumber"] >= 4:
         assert set(g["variations"]) == used
     assert set(g["engineEvals"]) == fens
     for fen, ev in g["engineEvals"].items():
@@ -73,7 +73,7 @@ def verify(g):
         if not ev["lines"]:
             assert board.is_game_over()
             continue
-        assert ev["depth"] >= 18
+        assert ev["depth"] >= min_depth
         for line in ev["lines"]:
             b = board.copy()
             for m in line["pv"]:

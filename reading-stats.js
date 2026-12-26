@@ -71,9 +71,10 @@
     }).catch(() => {});
   }
 
-  function start(gameId) {
-    const label = gameId ? `第 ${Number(gameId.slice(4))} 局` : "书架";
-    const page = gameId ? root + "reader.html?game=" + gameId : root;
+  function start(gameId, book) {
+    const fischer = book === "fischer";
+    const label = gameId ? (fischer ? "菲舍尔 · " : "") + `第 ${Number(gameId.slice(4))} 局` : "书架";
+    const page = gameId ? root + (fischer ? "reader.html?book=fischer&game=" : "reader.html?game=") + gameId : root;
     const positions = new Set();
     let remaining = 60000;
     let visibleSince;
@@ -134,8 +135,8 @@
 
   if (document.getElementById("book-grid")) start();
   else window.ChessReadingStats = {
-    startGame(id) {
-      if (/^game\d{2}$/.test(id)) start(id);
+    startGame(id, book) {
+      if (/^game\d{2}$/.test(id)) start(id, book);
     },
   };
 })();

@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>国际象棋思考逻辑详解 · 拆棋书房</title>
+  <title>互动阅读 · 拆棋书房</title>
   <link rel="icon" type="image/png" href="assets/brand-avatar.png" />
   <link rel="stylesheet" href="vendor/chessground.base.css" />
   <link rel="stylesheet" href="vendor/chessground.brown.css" />
   <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
   <link rel="stylesheet" href="shared.css?v=20261225g" />
   <link rel="stylesheet" href="style.css?v=20261226a" />
+  <link rel="stylesheet" href="fischer.css?v=f60r1" />
 </head>
 <body data-board-theme="walnut">
   <!-- Unified Minimal Topbar -->
@@ -26,7 +27,7 @@
           <span>目录</span>
         </button>
         <div class="reader-crumb">
-          <span class="crumb-book" id="crumb-book">《国际象棋思考逻辑详解》</span>
+          <span class="crumb-book" id="crumb-book">互动棋书</span>
           <span class="crumb-sep">/</span>
           <span class="crumb-game" id="crumb-game">对局 1</span>
         </div>
@@ -138,7 +139,7 @@
         <div class="player-bar" id="player-top">
           <div class="player-info">
             <span class="piece-dot black-dot" id="top-dot"></span>
-            <span class="player-name" id="top-name">泰克曼 (Teichmann)</span>
+            <span class="player-name" id="top-name">黑方</span>
             <span class="turn-badge" id="top-turn" hidden>行棋</span>
           </div>
           <div class="material-strip" id="top-material"></div>
@@ -169,7 +170,7 @@
         <div class="player-bar player-bar-bottom" id="player-bottom">
           <div class="player-info">
             <span class="piece-dot white-dot" id="bottom-dot"></span>
-            <span class="player-name" id="bottom-name">冯·谢夫 (Von Scheve)</span>
+            <span class="player-name" id="bottom-name">白方</span>
             <span class="turn-badge" id="bottom-turn">行棋</span>
           </div>
           <div class="material-strip" id="bottom-material"></div>
@@ -204,6 +205,11 @@
             <button id="btn-flip" class="ctrl-btn" title="翻转棋盘 (F)" aria-label="翻转棋盘">⇅ <span>翻转</span></button>
           </div>
         </div>
+      </div>
+
+      <div id="position-note" hidden>
+        <p></p>
+        <button type="button" class="mini-btn">回到对应正文</button>
       </div>
 
       <!-- Compact Stockfish Engine Card -->
@@ -244,14 +250,14 @@
         <!-- Book Chapter Opener -->
         <header class="book-opener">
           <div class="opener-meta">
-            <span class="chapter-tag" id="book-chapter-pill">第一章 · 王翼进攻</span>
+            <span class="chapter-tag" id="book-chapter-pill">正在加载</span>
             <span class="meta-dot">·</span>
-            <span id="book-eco-pill">瑞高钢琴变例 (C50)</span>
+            <span id="book-eco-pill"></span>
             <span class="meta-dot">·</span>
-            <span class="result-badge" id="book-result-pill">0-1</span>
+            <span class="result-badge" id="book-result-pill"></span>
           </div>
-          <h1 class="opener-title" id="book-game-title">对局 1 · 冯·谢夫 － 泰克曼</h1>
-          <div class="opener-sub" id="book-game-sub">柏林 1907 · 【美】欧文·切尔涅夫 著</div>
+          <h1 class="opener-title" id="book-game-title">正在载入对局…</h1>
+          <div class="opener-sub" id="book-game-sub"></div>
 
           <div class="opener-bar">
             <div class="tab-group" role="tablist">
@@ -314,7 +320,7 @@
     <div class="drawer-head">
       <div>
         <div class="drawer-kicker">本书目录</div>
-        <h2 class="drawer-title">国际象棋思考逻辑详解</h2>
+        <h2 class="drawer-title">目录</h2>
       </div>
       <button id="toc-close" class="ui-btn ui-btn-icon" aria-label="关闭目录">✕</button>
     </div>
@@ -325,19 +331,21 @@
   </aside>
 
   <script src="site-config.js?v=20261225g"></script>
-  <script src="reading-stats.js?v=20261225g"></script>
+  <script src="reading-stats.js?v=f60r1"></script>
   <script src="data/catalog.js?v=20261226a"></script>
+  <script src="data/fischer/catalog.js?v=f60r1"></script>
   <script src="vendor/chess-bundle.js"></script>
   <script src="browser-engine.js?v=20261225c"></script>
   <script src="shared.js?v=20261225c"></script>
-  <script src="app.js?v=20261226a"></script>
+  <script src="app.js?v=f60r1"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
+      var fischer = params.get("book") === "fischer";
       var rawGame = params.get("game") || "game01";
       var safeGame = /^game\d{2}$/.test(rawGame) ? rawGame : "game01";
       var script = document.createElement("script");
-      script.src = "data/" + safeGame + ".js?v=20261226a";
+      script.src = fischer ? "data/fischer/" + safeGame + ".js?v=f60r1" : "data/" + safeGame + ".js?v=20261226a";
       script.onload = function () {
         if (typeof window.initChessBookReader === "function") {
           window.initChessBookReader(safeGame);

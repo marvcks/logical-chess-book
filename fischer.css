@@ -1,0 +1,22 @@
+.fischer .compact-move {padding-block: 8px}
+.fischer .compact-move .move-card-head {margin: 0}
+.fischer .compact-move .move-san-btn {font-size: 16px}
+.fischer .focus-move {background: #f6f1e4; border-left-color: #a37238}
+.fischer .diagram-links {display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px}
+.fischer .diagram-links button {
+  padding: 6px 10px; border-radius: 6px; border: 1px solid #dcccb4;
+  background: #fffaf2; color: #634927; cursor: pointer; font: 600 13px/1.5 var(--font-sans);
+}
+.fischer .diagram-links button:first-child, .fischer .diagram-links button:hover {
+  color: #fff; background: var(--accent); border-color: var(--accent);
+}
+.fischer .move-card { scroll-margin-block: 82px 20px }
+.fischer .move-body .inline-var { white-space: nowrap }
+#position-note { display: none }
+@media (max-width: 479px), (orientation: portrait) and (max-width: 540px) {
+  .fischer #position-note:not([hidden]) {
+    display: block; padding: 10px 12px; border-left: 3px solid #a37238; background: #fffaf2;
+  }
+  #position-note p { margin: 0 0 6px; font-size: 14px; line-height: 1.65 }
+  #position-note p:empty { display: none }
+}
