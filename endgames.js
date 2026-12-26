@@ -155,17 +155,42 @@
     if (line[cursor] === u) return go(cursor + 1);
     loadLine([...line.slice(0, cursor), u], cursor + 1, "自由试走");
   }
+  const promotion = $("promote");
+  function alignPromotion() {
+    if (!promotion.open) return;
+    const {left, top, width, height} = $("board").getBoundingClientRect();
+    Object.assign(promotion.style, {
+      left: left + "px", top: top + "px", width: width + "px", height: height + "px"
+    });
+  }
+  window.addEventListener("scroll", alignPromotion, {passive: true});
+  window.addEventListener("resize", alignPromotion);
+  new ResizeObserver(alignPromotion).observe($("board"));
+  promotion.onclick = e => promotion.close(e.target.closest("button")?.value || "");
+  promotion.onkeydown = e => {
+    if (!e.metaKey && !e.altKey && !e.ctrlKey && /^[qnrb]$/i.test(e.key)) {
+      e.preventDefault();
+      promotion.close(e.key.toLowerCase());
+    }
+  };
   function move(from, to) {
     stop();
     const u = from + to;
-    if (pos.isLegal(parseUci(u + "q"))) {
-      const dialog = $("promote");
-      dialog.returnValue = "";
-      dialog.onclose = () => dialog.returnValue ? play(u + dialog.returnValue) : show(cursor);
-      dialog.showModal();
-    } else play(u);
+    if (!pos.isLegal(parseUci(u + "q"))) return play(u);
+
+    const file = "abcdefgh".indexOf(to[0]);
+    const column = orientation === "white" ? file : 7 - file;
+    promotion.style.setProperty("--file", column);
+    promotion.classList.toggle("from-bottom", pos.turn !== orientation);
+    for (const piece of promotion.querySelectorAll("piece")) {
+      piece.classList.toggle("white", pos.turn === "white");
+      piece.classList.toggle("black", pos.turn === "black");
+    }
+    promotion.returnValue = "";
+    promotion.onclose = () => promotion.returnValue ? play(u + promotion.returnValue) : show(cursor);
+    promotion.showModal();
+    alignPromotion();
   }
-  $("promote").querySelectorAll("button").forEach(b => b.onclick = () => $("promote").close(b.value));
   $("prev").onclick = () => go(cursor - 1);
   $("next").onclick = () => go(cursor + 1);
   $("reset").onclick = () => loadSelected();

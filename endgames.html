@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css?v=100r2">
+  <link rel="stylesheet" href="endgames.css?v=100r3">
 </head>
 <body>
 <header><div class="bar">
@@ -55,8 +55,15 @@
     <form id="jump"><input id="target" type="number" min="1" max="100" placeholder="例号" aria-label="例号" required><button>跳转</button></form></div>
   <div id="contents"></div>
 </dialog>
-<dialog id="promote"><h2>选择升变棋子</h2><div class="wrap"><button value="q">后</button><button value="r">车</button><button value="b">象</button><button value="n">马</button></div></dialog>
+<dialog id="promote" aria-label="选择升变棋子">
+  <div class="cg-wrap" tabindex="-1" autofocus>
+    <button value="q" aria-label="升变为后"><piece class="queen"></piece></button>
+    <button value="n" aria-label="升变为马"><piece class="knight"></piece></button>
+    <button value="r" aria-label="升变为车"><piece class="rook"></piece></button>
+    <button value="b" aria-label="升变为象"><piece class="bishop"></piece></button>
+  </div>
+</dialog>
 <script src="vendor/chess-bundle.js"></script>
 <script src="data/endgames.js?v=100r1"></script>
-<script src="endgames.js?v=100r2"></script>
+<script src="endgames.js?v=100r3"></script>
 </body></html>
