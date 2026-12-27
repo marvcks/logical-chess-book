@@ -678,16 +678,13 @@ window.initChessBookReader = function (requestedGameId) {
   const browserEngine = window.BrowserStockfish || null;
 
   if (browserEngine) {
-    browserEngine.onStatus((status, detail) => {
+    browserEngine.onStatus((status) => {
       if (state.localEngineAvailable) return;
       if (status === "loading") {
         el.engineStatusPill.className = "status-pill status-cached";
-        el.engineStatusText.textContent = "Stockfish 18 加载中…";
-      } else if (status === "ready") {
-        el.engineStatusPill.className = "status-pill status-live";
-        el.engineStatusText.textContent = `${detail || "Stockfish 18"} 实时拆棋`;
+        el.engineStatusText.textContent = "Stockfish 加载中…";
       } else {
-        updateEngineStatusPill(false);
+        updateEngineStatusPill(status === "ready");
       }
     });
   }
@@ -708,7 +705,7 @@ window.initChessBookReader = function (requestedGameId) {
           const data = await res.json();
           if (data.ok) {
             state.localEngineAvailable = true;
-            updateEngineStatusPill(true, data.engine || "Stockfish 19");
+            updateEngineStatusPill(true);
             return;
           }
         }
@@ -723,13 +720,10 @@ window.initChessBookReader = function (requestedGameId) {
     }
   }
 
-  function updateEngineStatusPill(isLive, engineName = "Stockfish 19") {
-    if (isLive) {
+  function updateEngineStatusPill(isLive) {
+    if (isLive || browserEngine?.ready) {
       el.engineStatusPill.className = "status-pill status-live";
-      el.engineStatusText.textContent = `${engineName} 本地引擎`;
-    } else if (browserEngine && browserEngine.ready) {
-      el.engineStatusPill.className = "status-pill status-live";
-      el.engineStatusText.textContent = `${browserEngine.engineName} 实时拆棋`;
+      el.engineStatusText.textContent = "Stockfish";
     } else {
       el.engineStatusPill.className = "status-pill status-cached";
       el.engineStatusText.textContent = `预置深度 ${preDepth}`;
