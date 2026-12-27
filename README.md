@@ -61,10 +61,12 @@
 
 [第一局 · 菲舍尔对谢尔温](https://marvcks.github.io/logical-chess-book/reader.html?book=fischer&game=game01) · [第 39 局 · 鲍特维尼克对菲舍尔](https://marvcks.github.io/logical-chess-book/reader.html?book=fischer&game=game39) · [第 60 局 · 菲舍尔对斯坦](https://marvcks.github.io/logical-chess-book/reader.html?book=fischer&game=game60)
 
-按 Bobby Fischer 的 *My 60 Memorable Games*（Simon and Schuster，1969 年版，原书各局导言由 Larry Evans 撰写）编排。实战谱和 ECO 取自 [PGN Mentor 的菲舍尔对局集](https://www.pgnmentor.com/files.html)，按原书目录、对手、执色、赛事和棋图核对。中文导读、关键局面讲解和年代分组由本站编写。
+中文评注据 Bobby Fischer 的 *My 60 Memorable Games*（Simon and Schuster，1969 年版）译编。第 1 局开头可展开菲舍尔的序言。每局先读拉里·埃文斯的导言，随后按实战进程阅读菲舍尔的评注。第一人称沿用原书。本站另编的练习和解题单独标明。
 
-在导读中点着法可跳到思考位置，点「看关键着法」对照实战。页码按钮直达 250 张实战图和第 39 局第 252 页的分析图。点正文里的变化进入分支，再用左右键或棋盘下的按钮回放。「回主线」返回分歧处。第 13 局的页边手写分析单独标注。
+全书 60 局共有 116 段导言和 1,979 段随局评注，评注对应 1,602 个实战位置。用「上一条评注」和「下一条评注」可跳转到有讲解的局面。原书没有单独点评的连续着法合并为一行，每一步仍可点按。
 
-互动版精选 485 条变化，只收录能定位并合法重放的片段。实战 PGN 不含分析分支。预置 Stockfish 深度 15，在分析栏可选其他深度重算。扫描件、MinerU 分页原稿和本地校对文件不随网站发布。
+点正文里的着法可在棋盘上复盘，点「回主线」返回分歧处。共收录 2,385 条可回放的变化。原书记谱省略或有歧义的部分保留为文字。页码按钮直达 250 张实战图和第 39 局第 252 页的分析图。第 13 局的页边手写分析单独标注。
 
-在安装 python-chess 的环境运行 `python3 verify_fischer.py` 可校验书架索引、页码、主线、变化、正文链接及引擎线路。
+实战谱和 ECO 取自 [PGN Mentor 的菲舍尔对局集](https://www.pgnmentor.com/files.html)，按原书目录、对手、执色、赛事和棋图核对。实战 PGN 不含分析分支。预置 Stockfish 深度 15，可在分析栏选择其他深度重算。扫描件、MinerU 分页原稿和本地校对文件不随网站发布。
+
+在安装 python-chess 的环境运行 `python3 verify_fischer.py` 可校验书架索引、页码、评注覆盖、主线、变化、正文链接及引擎线路。

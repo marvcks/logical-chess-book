@@ -20,3 +20,39 @@
   #position-note p { margin: 0 0 6px; font-size: 14px; line-height: 1.65 }
   #position-note p:empty { display: none }
 }
+
+/* The annotation text stays prominent, with compact, individually playable scores. */
+.fischer .score-run { display: flex; flex-wrap: wrap; gap: 4px; padding: 13px 0; }
+.fischer .run-move {
+  border: 1px solid transparent; border-radius: 5px; padding: 5px 7px;
+  margin: 0; color: #594737; font: 600 14px/1.45 var(--font-mono);
+  cursor: pointer; background: #f7f3ec;
+}
+.fischer .run-move:hover, .fischer .run-move.active {
+  color: var(--accent); border-color: #dbb599; background: #fff2e0;
+}
+.fischer .move-body p {text-align: start; overflow-wrap: anywhere}
+.fischer .note-credit {
+  display: inline-block; margin-right: .8em; color: #906541; font-weight: 600;
+  font-size: 12px; line-height: 1.7; vertical-align: 1px; white-space: nowrap;
+}
+.fischer .study-questions, .fischer .note-study {
+  margin: 13px 0 0; padding: 9px 13px; background: #f4eee3;
+  border-radius: 7px; font-size: 14px;
+}
+.fischer .author-preface { padding: 10px 0 14px; line-height: 1.85; font-size: 15px }
+.fischer .author-preface p {margin: 12px 0}
+.fischer .author-preface summary, .fischer .study-questions summary {
+  font: 600 13px/1.65 var(--font-sans); color: #725434; cursor: pointer;
+}
+.fischer .study-questions[open] summary { margin-bottom: 8px }
+.fischer .move-body .inline-var, .fischer .move-body .inline-ply {
+  padding: 0 4px; margin: 1px 0; font-size: 13px; line-height: 1.52;
+}
+#note-nav:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 5px; padding: 0 6px; font-size: 12px; color: #725434;
+}
+#note-nav button { font-size: 12px; min-height: 28px; }
+#note-nav button:disabled { opacity: .5; cursor: default; }
+#position-note .mobile-note {display: block; margin-top: 5px; overflow-wrap: anywhere}
