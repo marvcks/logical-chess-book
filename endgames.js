@@ -24,7 +24,7 @@
 
   let id, item, fig, pos, orientation = "white", line, cursor, timer;
   const board = Chessground($("board"), {
-    fen: "8/8/8/8/8/8/8/8", coordinates: true, movable: {free: false, events: {after: move}},
+    fen: "8/8/8/8/8/8/8/8", coordinates: true, coordinatesOnSquares: true, movable: {free: false, events: {after: move}},
     premovable: {enabled: false}, animation: {enabled: true, duration: 180},
     drawable: {enabled: true, visible: true}
   });

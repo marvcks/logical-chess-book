@@ -388,35 +388,6 @@ cg-board square.selected {
   background-color: rgba(31, 107, 69, 0.48);
 }
 
-.cg-wrap coords {
-  font-size: 9.5px !important;
-  font-weight: 700 !important;
-  opacity: 0.9;
-}
-
-.cg-wrap coords.ranks {
-  left: 3px !important;
-  top: 2px !important;
-}
-
-.cg-wrap coords.ranks coord {
-  transform: none !important;
-  text-align: left;
-  line-height: 1;
-}
-
-.cg-wrap coords.files {
-  bottom: 2px !important;
-  left: 0 !important;
-  height: auto !important;
-  line-height: 1;
-  text-align: right !important;
-}
-
-.cg-wrap coords.files coord {
-  padding-right: 3px;
-}
-
 /* Promotion Overlay */
 .promo-overlay {
   position: absolute;

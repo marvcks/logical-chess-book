@@ -1,0 +1,51 @@
+/* Chessground emits one column per file and reorders it when the board flips. */
+.cg-wrap cg-container {
+  container-type: inline-size;
+}
+
+.cg-wrap coords.squares {
+  z-index: 3;
+  text-transform: lowercase;
+  font-family: system-ui, sans-serif;
+  font-weight: 650;
+  line-height: 1;
+  opacity: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cg-wrap coords.squares coord {
+  flex: 1 1 0;
+  padding: 3% 5% 0 0;
+  font-size: clamp(7.5px, 1.5cqw + 4.5px, 12px);
+}
+
+.cg-wrap coords.squares .coord-light {
+  color: #71482b;
+}
+
+.cg-wrap coords.squares .coord-dark {
+  color: #fff9eb;
+  text-shadow: 0 0 1.5px #4c2a10;
+}
+
+body[data-board-theme="sage"] .cg-wrap coords.squares .coord-light {
+  color: #395938;
+}
+
+/* Leave the upper corner clear without changing the drag target. */
+.cg-wrap cg-board piece {
+  background-size: 86%;
+  background-position: 50% 100%;
+  background-repeat: no-repeat;
+}
+
+@container (max-width: 275px) {
+  .cg-wrap cg-board piece {
+    background-size: 79%;
+  }
+
+  .cg-wrap coords.squares coord {
+    padding: 1% 3% 0 0;
+  }
+}

@@ -286,7 +286,7 @@ window.initChessBookReader = function (requestedGameId) {
   const cg = Chessground(el.board, {
     fen: game.initialFen,
     orientation: "white",
-    coordinates: true,
+    coordinates: true, coordinatesOnSquares: true,
     animation: { enabled: true, duration: 220 },
     highlight: { lastMove: true, check: true },
     movable: {

@@ -22,12 +22,6 @@ main{max-width:1140px;margin:clamp(18px,4vh,46px) auto;padding:0 32px;display:gr
 #flip,#chapter,#star,#done,#close{border-color:transparent;background:none;padding:5px;color:var(--muted)}
 .frame{padding:6px;border-radius:9px;background:#564235;box-shadow:0 7px 17px #4b2e1420}
 #board{width:100%;aspect-ratio:1}
-#board coords{font-size:clamp(9px,1vw,12px);font-weight:750;color:#653f26}
-#board coords.ranks{top:0;left:3px}
-#board coords.ranks coord{transform:none}
-#board coords.files{bottom:0;left:0}
-#board coords.files coord{text-align:right;padding-right:3px}
-#board.orientation-white coords.ranks coord:nth-child(odd),#board.orientation-black coords.ranks coord:nth-child(even),#board.orientation-white coords.files coord:nth-child(odd),#board.orientation-black coords.files coord:nth-child(even){color:#fff4dc}
 .controls{margin-top:14px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.4fr;gap:5px}
 .controls button{padding:0;min-height:42px;font:600 15px system-ui}
 #prev,#next{font:26px/1 system-ui}
@@ -99,8 +93,6 @@ input{width:75px}
 }
 #contents summary{gap:7px}
 #contents summary:before{font-family:var(--font-mono);color:var(--muted)}
-#board coords.ranks coord:nth-child(odd){color:#fff4dc}
-#board coords.ranks coord:nth-child(even){color:#653f26}
 @media(max-width:360px){
  dialog{padding:12px}
  .filters{flex-wrap:wrap}
