@@ -41,8 +41,7 @@
     save();
   };
 
-  let index, lesson, paths, branch, revealed, practicing, free, feedback;
-  const pieceNames = {p:"兵", n:"马", b:"象", r:"车", q:"后", k:"王"};
+  let index, lesson, commentary, paths, branch, revealed, practicing, free, feedback;
   const tag = mark => ({"!":"好着","!!":"妙着","?":"失误","??":"严重失误","?!":"值得商榷","!?":"有趣的尝试"})[mark];
   const mistake = mark => mark === "?" || mark === "??";
   const diagramName = f => f.caption?.replace(/^Position /,"图 ") || "对照图";
@@ -68,10 +67,9 @@
     index = saved.example = i;
     fig = {...item.figs[i]};
     lesson = ENDGAME_STUDY[id-1][i];
-    text("leadLabel", id === 3 || !i ? "本课要点" : "回顾首图 · " + ENDGAME_STUDY[id-1][0].topic);
-    text("lead", id === 3 ? "关键格是王占住后能确保兵升变的格子。普通兵还在第二到第四横线时，先向前数两排，找同列和相邻列的三个格子。兵走上第五横线时，要看紧邻它前方的三个格子。边兵另有规律，见第 4 课。" : item.lead);
+    text("leadLabel","本课要点");
+    text("lead",ENDGAME_COMMENTARY.ideas[id-1]);
     save();
-    history.replaceState(null, "", (location.protocol === "file:" ? "#" : "?") + "n=" + id + "&fig=" + (i+1));
     document.title = lesson.topic + " · " + item.title + "｜必须掌握的 100 个残局";
     $("switch").hidden = !fig.switch;
     text("count", "示例 " + (i+1) + " / " + item.figs.length);
@@ -108,6 +106,10 @@
     window.scrollTo({top:0,behavior:"instant"});
   }
   function preparePaths() {
+    const swapped = fig.fen !== item.figs[index].fen;
+    commentary = ENDGAME_COMMENTARY.figures[id + "." + (index+1) + (swapped ? "s" : "")];
+    fig.lines = commentary.demo ? [commentary.demo] : item.figs[index].lines;
+    fig.marks = commentary.demo ? [] : item.figs[index].marks;
     paths = fig.lines.map((s,j) => {
       const moves = s.split(" ");
       const p = position(fig.fen);
@@ -116,13 +118,9 @@
         const san = makeSan(p,m);
         const mark = fig.marks?.[j]?.[k+1] || "";
         const prefix = p.fullmoves + (p.turn === "white" ? "." : "...");
-        const side = p.turn === "white" ? "白" : "黑";
-        const name = pieceNames[san[0].match(/[KQRBN]/) ? san[0].toLowerCase() : "p"];
-        const verb = san.includes("x") ? "吃到" : "走到";
-        const suffix = u[4] ? "，升变为" + pieceNames[u[4]] : "";
-        const action = side + name + "从 " + u.slice(0,2) + " " + verb + " " + u.slice(2,4) + suffix;
+        const note = commentary.steps[commentary.paths[j][k]];
         p.play(m);
-        return {u, san, mark, action, label:prefix + san + mark};
+        return {u, san, mark, note, label:prefix + san + mark};
       });
     });
     const box = $("branches");
@@ -134,15 +132,29 @@
       const move = path[k];
       if (!move) return;
       const row = button(box,"",() => { choosePath(j,k+1); focusBoard(); });
-      const badge = tag(move.mark);
-      row.append(Object.assign(document.createElement("b"),{textContent:move.label}));
-      const follow = path.slice(k+1,k+4).map(m=>m.san).join(" ");
-      row.append(Object.assign(document.createElement("span"),{textContent:
-        (badge ? badge + " · " : "") + (lesson.alternates?.[j] || move.action + (follow ? "　" + follow : ""))}));
+      const base = parent(j);
+      const before = paths[base][k];
+      const prefix = base ? "接 " + paths[base][fork(base)].label + " · " : "";
+      row.append(Object.assign(document.createElement("b"),{textContent:move.label}),
+        Object.assign(document.createElement("span"),{textContent:
+          prefix + (before ? "代替 " + before.label + "　" : "") + (move.note.label || move.note.score || tag(move.mark) || "变化")}));
     });
   }
+  // Compare nested variations at the actual played divergence, not at the first
+  // move where the whole family of variations differs from the main line.
+  function parent(j) {
+    let best = 0, shared = -1;
+    for (let i=0; i<j; i++) {
+      let k=0;
+      while (paths[j][k] && paths[j][k].u === paths[i][k]?.u) k++;
+      if (k < paths[j].length && k > shared) { best = i; shared = k; }
+    }
+    return best;
+  }
   function fork(j) {
-    return j ? paths[j].findIndex((m,k) => m.u !== paths[0][k]?.u) : 0;
+    if (!j) return 0;
+    const base = paths[parent(j)];
+    return Math.max(0,paths[j].findIndex((m,k) => m.u !== base[k]?.u));
   }
   function focusBoard() {
     const box = $("board").getBoundingClientRect();
@@ -346,8 +358,6 @@
   }
   $("switch").onclick = () => {
     fig.fen = fig.fen.replace(/ [wb] /, turn => turn === " w " ? " b " : " w ");
-    const source = item.figs[index];
-    fig.lines = fig.fen === source.fen ? source.lines : [];
     preparePaths();
     startPuzzle(true);
   };
@@ -356,7 +366,7 @@
     const matches = matching(line.slice(0,cursor));
     const j = matches[0] ?? 0;
     choosePath(j, matches.length ? cursor : 0);
-    if (innerWidth < 701) $("explanation").scrollIntoView({block:"nearest",behavior:"instant"});
+    if (innerWidth < 701) $("study").scrollIntoView({block:"start",behavior:"instant"});
   };
   $("read").onclick = () => {
     if (!revealed) $("reveal").click();
@@ -364,7 +374,7 @@
   };
   $("practice").onclick = () => { startPuzzle(); focusBoard(); };
   $("return").onclick = () => {
-    choosePath(0, branch ? Math.max(0,fork(branch)) : 0);
+    choosePath(branch ? parent(branch) : 0, branch ? fork(branch) : 0);
     focusBoard();
   };
   $("advance").onclick = () => { go(cursor === line.length ? 0 : cursor + 1); focusBoard(); };
@@ -377,62 +387,109 @@
   function matching(prefix) {
     return paths.flatMap((path,j) => prefix.every((u,i) => path[i]?.u === u) ? [j] : []);
   }
+  let addressFrame;
+  function updateAddress() {
+    const params = new URLSearchParams({n:id,fig:index+1});
+    if (fig.fen !== item.figs[index].fen) params.set("swap","1");
+    if (revealed && !free) {
+      if (branch) params.set("line",branch+1);
+      params.set("step",cursor);
+    }
+    const local = location.protocol === "file:";
+    const next = (local ? "#" : "?") + params;
+    if ((local ? location.hash : location.search) !== next) history.replaceState(null,"",next);
+  }
   function explain() {
+    cancelAnimationFrame(addressFrame);
+    addressFrame = requestAnimationFrame(updateAddress);
     $("controls").hidden = practicing;
     $("solveBar").hidden = $("task").hidden = !practicing;
     $("nextPuzzle").hidden = true;
     $("coach").dataset.tone = "";
     text("explore",free && !revealed ? "返回解题" : "自由试走 · 双方手动");
-    if (!practicing) text("question",lesson.question);
+    if (!practicing) text("question",fig.fen === item.figs[index].fen ? lesson.question : "换一方先走，会改变局面的胜负吗？");
     const main = paths[0]?.[0];
-    const diff = branch ? fork(branch) : 0;
-    const alternate = paths[branch]?.[diff];
-    const inBranch = branch && cursor > diff;
-    let heading = !main ? "读图提示" : mistake(main.mark) ? "书中反例 · " + main.label : "思路";
-    let body = lesson.reason || item.guide;
-    if (!main && item.figs[index].lines.length) {
-      body = "本图书中演示由黑方先走。现在换成白方先走，试试先将军，再把王护送到兵前。点「换先」可回到书中演示。";
-    }
-    if (inBranch) {
-      heading = "对比 " + (paths[0][diff]?.label || "原路线") + " 与 " + alternate.label;
-      body = lesson.alternates?.[branch] || (alternate.action + "。" +
-        (tag(alternate.mark) ? "书中将这一步标为「" + tag(alternate.mark) + "」。" : "") +
-        (paths[branch][diff+1] ? "接下来是 " + paths[branch][diff+1].label + "。可以回到分歧前，对比两种走法。" : "回到分歧前，试试另一种走法。"));
-    }
-    text("reasonTitle",heading);
-    text("guide",body);
+    const current = revealed && !free && paths[branch]?.[cursor-1];
+    if (revealed) explainStep(current);
     $("reveal").setAttribute("aria-expanded",revealed);
     text("reveal",revealed ? "收起讲解" : "看讲解");
     text("practice", "开始解题");
     $("explanation").hidden = !revealed;
+    $("study").classList.toggle("reading",revealed && !free);
     $("history").hidden = !line.length || (!revealed && !practicing && !free);
     $("compare").hidden = !revealed || paths.length < 2;
     $("playback").hidden = practicing || !revealed;
     $("notation").hidden = practicing;
     $("return").hidden = !free && !branch;
-    text("return",branch && !free ? "回到分歧前" : "回到书中演示");
+    text("return",branch && !free ? "回到分歧前" : "回到演示");
     text("advance",cursor === line.length ? "回到起点" : "下一步　›");
-    text("route",practicing ? "我的走法" : free ? "自由试走" : branch ? "对比走法" : mistake(main?.mark) ? "反例演示" : "书中演示");
+    text("route",practicing ? "我的走法" : free ? "自由试走" : branch ? "对比走法" : commentary.demo ? "补充演示" : mistake(main?.mark) ? "反例演示" : "书中演示");
     text("step",practicing ? "已走 " + cursor + " 步" : cursor + " / " + line.length + " 步");
     Array.from($("branches").children).forEach((el,i) => el.classList.toggle("active",i+1===branch));
     text("read",revealed ? "读讲解 ↓" : "看讲解 ↓");
     const coach = $("coach");
     coach.replaceChildren();
     if (practicing) return renderPuzzle();
-    const current = paths[branch]?.[cursor-1];
     if (feedback) coach.append(feedback);
-    else if (free) coach.append(cursor ? "按自己的思路继续走，或退一步重试。" : "在棋盘上试走。想核对时，点「看讲解」。");
-    else if (!revealed) coach.append(innerWidth <= 700 ? lesson.question :
-      main ? "先在棋盘上试走，或点 ▶ 跟着书中走法一步步看。" : "这张图供你自由试走，点「看讲解」核对思路。");
-    else if (!main) coach.append(fig.switch ? "这张图可以切换先手，比较先走与后走的区别。" : "这是对照图。试着在棋盘上验证讲解中的判断。");
-    else if (!current) coach.append("点 ▶ 自动播放，或用 › 一步一步看。");
+    else if (free) coach.append("自由试走中，双方手动。返回演示后可继续逐步读解。");
+    else if (!current) coach.append("点选棋谱或用左右箭头，逐步查看每着的用意。");
     else {
-      const comment = (!inBranch && lesson.notes?.[cursor-1]) ||
-        (inBranch && lesson.branchNotes?.[cursor-1]) ||
-        (current.action + (current.san.endsWith("#") ? "，将死" : current.san.endsWith("+") ? "，将军" : "") + "。" +
-          (tag(current.mark) ? "书中标为「" + tag(current.mark) + "」。" : ""));
-      coach.append(Object.assign(document.createElement("b"),{textContent:current.label}),comment);
+      const label = document.createElement("b");
+      label.textContent = current.label;
+      const reading = document.createElement("span");
+      reading.className = "compactNote";
+      reading.append(label, current.note.why);
+      const context = document.createElement("span");
+      context.className = "chapterTip";
+      const key = document.createElement("b");
+      key.textContent = "原书要点";
+      context.append(key,ENDGAME_COMMENTARY.ideas[id-1]);
+      coach.append(reading, context);
     }
+  }
+  function explainStep(current) {
+    const note = current?.note;
+    const switched = fig.fen !== item.figs[index].fen;
+    const first = paths[0][0];
+    const overview = switched ? "换先后，" + (fig.fen.includes(" w ") ? "白" : "黑") +
+      "方先走。比较改变行棋顺序以后，双方还能否实现原来的计划。" :
+      commentary.start || lesson.reason || item.guide;
+    const intro = (commentary.demo ? "补充演示" : mistake(first.mark) ? "原书反例" : "原书要点");
+    text("reasonTitle",free ? "自由试走" : current ? current.label + "　这步的用意" : intro);
+    text("guide",free ? "这里可以自行推演。返回演示后，讲解会继续跟随棋谱。" :
+      note ? note.why : ENDGAME_COMMENTARY.ideas[id-1]);
+    const assessment = $("assessment");
+    assessment.textContent = note?.error ? note.label : [note?.label,note?.score].filter(Boolean).join(" · ");
+    assessment.title = note?.score ? "残局库判定，按双方最佳应对计算" : "";
+    $("explanation").classList.toggle("error",!!note?.error);
+    $("hint").hidden = !fig.hint || !!current || free || switched;
+    const proof = $("evidence");
+    proof.replaceChildren();
+    if (note?.test) {
+      const continuation = note.alt === "续着";
+      const start = continuation ? pos.clone() : position(fig.fen);
+      if (!continuation) for (const u of line.slice(0,cursor-1)) start.play(parseUci(u));
+      const sample = note.test.map((u,i) => {
+        const m = parseUci(u);
+        const num = start.turn === "white" ? start.fullmoves + "." : i ? "" : start.fullmoves + "...";
+        const label = num + makeSan(start,m);
+        start.play(m);
+        return label;
+      });
+      const title = continuation ? "残局库续例" : note.error ? "可以改走" : "若改走";
+      proof.append(title + " ",Object.assign(document.createElement("b"),{textContent:sample.join(" ")}),
+        "，残局库判定" + note.result + "。");
+      if (!continuation) {
+        const route = matching([...line.slice(0,cursor-1),...note.test])[0];
+        if (route !== undefined) button(proof,"看这条变化",() => {
+          choosePath(route,cursor);
+          focusBoard();
+        });
+      }
+    } else if (!current && !free) {
+      proof.append(overview);
+    }
+    proof.hidden = !proof.textContent;
   }
   function stop() {
     clearInterval(timer);
@@ -483,10 +540,22 @@
       const box = $("moves").getBoundingClientRect();
       if (rect.bottom > box.bottom || rect.top < box.top) $("moves").scrollTop += rect.top - box.top - 4;
     }
-    const shapes = revealed && !free && lesson.squares ?
+    const shapes = revealed && !free && !step && lesson.squares ?
       lesson.squares.split(" ").map(orig => ({orig,brush:"green"})) : [];
-    if (revealed && id === 1 && index <= 1 && pos.board.get(24)?.role === "pawn") {
-      shapes.push(...["a4a8","a8e8","e8e4","e4a4"].map(u => ({orig:u.slice(0,2),dest:u.slice(2),brush:"green"})));
+    if (revealed && !free && id === 1 && index <= 1) {
+      for (let r=4; r<=7; r++) {
+        if (pos.board.get((r-1)*8)?.role !== "pawn") continue;
+        const file = "abcdefgh"[8-r];
+        const corners = ["a"+r,"a8",file+"8",file+r];
+        corners.forEach((orig,k) => shapes.push({orig,dest:corners[(k+1)%4],brush:"green"}));
+      }
+    }
+    if (revealed && !free && step && id !== 1) {
+      const note = paths[branch][step-1].note;
+      if (note.focus?.length) {
+        shapes.length = 0;
+        for (const orig of note.focus) shapes.push({orig,brush:note.error ? "red" : "green"});
+      }
     }
     board.setAutoShapes(shapes);
   }
@@ -499,7 +568,7 @@
     if (free && !revealed) return loadLine(prefix,cursor+1);
     if (line[cursor] === u) return go(cursor+1);
     if (matches.length) return choosePath(matches[0],cursor+1);
-    feedback = "已转入自由试走。点「回到书中演示」可重新跟读。";
+    feedback = "已转入自由试走。点「回到演示」可重新跟读。";
     branch = 0;
     free = true;
     loadLine(prefix,cursor+1);
@@ -558,7 +627,7 @@
     timer = setInterval(() => {
       show(cursor + 1);
       if (cursor === line.length) stop();
-    }, 1100);
+    }, 5400);
   };
   $("copy").onclick = async () => {
     const fen = makeFen(pos.toSetup());
@@ -616,4 +685,11 @@
   });
   const query = new URLSearchParams(location.protocol === "file:" ? location.hash.slice(1) : location.search);
   openBook(Number(query.get("n") || saved.last), query.has("n") ? Number(query.get("fig") || 1)-1 : saved.example);
+  if (query.get("swap") === "1" && fig.switch) $("switch").onclick();
+  if (query.has("step")) {
+    const j = Number(query.get("line") || 1) - 1;
+    const step = Number(query.get("step"));
+    if (Number.isInteger(j) && paths[j] && Number.isInteger(step) && step >= 0 && step <= paths[j].length)
+      choosePath(j,step);
+  }
 })();

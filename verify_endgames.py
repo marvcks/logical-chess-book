@@ -110,3 +110,52 @@ for book in books:
                     visited.add(board.epd())
 assert checked == set(puzzles)
 print(f"{len(checked)} starts, {decisions} decisions, {answers} answers, {replies} replies")
+
+# Exercise all rendered paths, including supplementary examples without a book line.
+commentary_source = Path(__file__).with_name("data").joinpath("endgames-commentary.js").read_text()
+commentary = json.loads(commentary_source.split(" = ", 1)[1].rstrip(";\n"))
+assert len(commentary["ideas"]) == len(books) and all(commentary["ideas"])
+annotated = examples_added = contrasts = 0
+figure_keys = set()
+for book in books:
+    for i, fig in enumerate(book["figs"], 1):
+        for swapped in range(2 if fig.get("switch") else 1):
+            key = f"{book['n']}.{i}" + ("s" if swapped else "")
+            figure_keys.add(key)
+            chapter = commentary["figures"][key]
+            paths = [] if swapped else fig["lines"]
+            assert ("demo" in chapter) == (not paths), key
+            if not paths:
+                examples_added += 1
+                paths = [chapter["demo"]]
+            assert len(chapter["paths"]) == len(paths)
+            prefixes = {}
+            for line, mapping in zip(paths, chapter["paths"]):
+                board = chess.Board(fig["fen"])
+                if swapped:
+                    board.turn = not board.turn
+                moves = line.split()
+                assert moves and len(moves) == len(mapping), key
+                for ply, (uci, index) in enumerate(zip(moves, mapping)):
+                    assert 0 <= index < len(chapter["steps"])
+                    prefix = (tuple(moves[:ply + 1]), tuple(moves[ply + 1:ply + 3]))
+                    assert prefixes.setdefault(prefix, index) == index
+                    note = chapter["steps"][index]
+                    assert note["why"].strip() and note["san"] == board.san(board.parse_uci(uci)), (key, ply)
+                    for square in note.get("focus", []):
+                        chess.parse_square(square)
+                    if "test" in note:
+                        test = board.copy(stack=False)
+                        if note["alt"] == "续着":
+                            test.push_uci(uci)
+                        else:
+                            assert note["test"][0] != uci and note["result"] != note["score"]
+                        assert note["test"]
+                        for variation_move in note["test"]:
+                            test.push_uci(variation_move)
+                        contrasts += 1
+                    board.push_uci(uci)
+                    annotated += 1
+            assert len(prefixes) == len(chapter["steps"]) == len(set(prefixes.values()))
+assert figure_keys == set(commentary["figures"])
+print(f"{annotated} annotated plies, {examples_added} supplemental lines, {contrasts} analysis samples")
