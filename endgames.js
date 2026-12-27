@@ -31,7 +31,8 @@
   const position = fen => Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
   function marks() {
     for (const k of ["done", "star"]) pressed(k, !!saved[k][id]);
-    text("star", saved.star[id] ? "★ 已收藏" : "☆ 收藏");
+    text("star", saved.star[id] ? "★" : "☆");
+    $("star").title = saved.star[id] ? "取消收藏" : "收藏本课";
     text("done", saved.done[id] ? "✓ 已读" : "○ 标为已读");
   }
   for (const k of ["done", "star"]) $(k).onclick = () => {
@@ -60,14 +61,13 @@
   function toggleList(open) {
     $("topics").hidden = !open;
     $("list").setAttribute("aria-expanded", open);
-    text("list", open ? "收起示例 ︿" : "本课全部示例 ﹀");
+    $("list").title = open ? "收起示例" : "本课全部示例";
   }
   $("list").onclick = () => { stop(); toggleList($("topics").hidden); };
   function selectFigure(i) {
     index = saved.example = i;
     fig = {...item.figs[i]};
     lesson = ENDGAME_STUDY[id-1][i];
-    text("leadLabel","本课要点");
     text("lead",ENDGAME_COMMENTARY.ideas[id-1]);
     save();
     document.title = lesson.topic + " · " + item.title + "｜必须掌握的 100 个残局";
@@ -75,18 +75,14 @@
     text("count", "示例 " + (i+1) + " / " + item.figs.length);
     $("list").hidden = item.figs.length < 2;
     $("topics").replaceChildren();
-    $("track").replaceChildren();
     toggleList(false);
     ENDGAME_STUDY[id-1].forEach((entry, k) => {
-      const style = k === i ? "active" : k < i ? "before" : "";
+      const style = k === i ? "active" : "";
       const choose = () => selectFigure(k);
-      const bar = button($("track"), "", choose, style);
-      bar.title = "示例 " + (k+1) + " · " + entry.topic;
-      bar.setAttribute("aria-label",bar.title);
       const row = button($("topics"),entry.topic,choose,style);
       row.prepend(Object.assign(document.createElement("span"),{textContent:String(k+1).padStart(2,"0")}));
       row.append(Object.assign(document.createElement("small"),{textContent:diagramName(item.figs[k])}));
-      if (i === k) for (const el of [row,bar]) el.setAttribute("aria-current","step");
+      if (i === k) row.setAttribute("aria-current","step");
     });
     text("figure",diagramName(fig));
     text("topic",lesson.topic);
@@ -157,8 +153,18 @@
     return Math.max(0,paths[j].findIndex((m,k) => m.u !== base[k]?.u));
   }
   function focusBoard() {
+    const desk = document.querySelector(".desk");
     const box = $("board").getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight) document.querySelector(".desk").scrollIntoView({block:"start",behavior:"instant"});
+    if (revealed && !$("topics").hidden) toggleList(false);
+    if (revealed && getComputedStyle(desk).position === "static") {
+      // On a phone the one full note sits immediately below the board.
+      if (box.top < 0 || $("explanation").getBoundingClientRect().bottom > innerHeight)
+        desk.scrollIntoView({block:"start",behavior:"instant"});
+    } else if (revealed && $("explanation").getBoundingClientRect().top < 0) {
+      document.querySelector("main").scrollIntoView({block:"start",behavior:"instant"});
+    } else if (box.top < 0 || box.bottom > innerHeight) {
+      desk.scrollIntoView({block:"start",behavior:"instant"});
+    }
   }
   // A node holds all accepted moves for one decision by the reader.
   // Each value is [fixed reply, next node], or null for the last move.
@@ -338,7 +344,6 @@
   $("again").onclick = () => { startPuzzle(); focusBoard(); };
   $("nextPuzzle").onclick = () => $("forward").click();
   $("explore").onclick = () => {
-    if (free && !revealed) return startPuzzle();
     cancelPuzzle();
     practicing = revealed = false;
     free = true;
@@ -362,16 +367,13 @@
     startPuzzle(true);
   };
   $("reveal").onclick = () => {
-    if (revealed) return startPuzzle();
+    if (revealed) return;
     const matches = matching(line.slice(0,cursor));
     const j = matches[0] ?? 0;
     choosePath(j, matches.length ? cursor : 0);
-    if (innerWidth < 701) $("study").scrollIntoView({block:"start",behavior:"instant"});
+    focusBoard();
   };
-  $("read").onclick = () => {
-    if (!revealed) $("reveal").click();
-    $("study").scrollIntoView({block:"start", behavior:"instant"});
-  };
+  $("read").onclick = () => $("reveal").click();
   $("practice").onclick = () => { startPuzzle(); focusBoard(); };
   $("return").onclick = () => {
     choosePath(branch ? parent(branch) : 0, branch ? fork(branch) : 0);
@@ -399,6 +401,19 @@
     const next = (local ? "#" : "?") + params;
     if ((local ? location.hash : location.search) !== next) history.replaceState(null,"",next);
   }
+  function setReadingLayout(reading) {
+    const study = $("study");
+    if (study.classList.contains("reading") === reading) return;
+    study.classList.toggle("reading", reading);
+    // Keep tab order in sync with the visible order in each mode.
+    if (reading) {
+      $("lead").before($("prompt"));
+      $("compare").after($("modes"));
+    } else {
+      study.prepend($("prompt"));
+      $("task").after($("modes"));
+    }
+  }
   function explain() {
     cancelAnimationFrame(addressFrame);
     addressFrame = requestAnimationFrame(updateAddress);
@@ -406,16 +421,15 @@
     $("solveBar").hidden = $("task").hidden = !practicing;
     $("nextPuzzle").hidden = true;
     $("coach").dataset.tone = "";
-    text("explore",free && !revealed ? "返回解题" : "自由试走 · 双方手动");
+    $("explore").hidden = free;
     if (!practicing) text("question",fig.fen === item.figs[index].fen ? lesson.question : "换一方先走，会改变局面的胜负吗？");
     const main = paths[0]?.[0];
     const current = revealed && !free && paths[branch]?.[cursor-1];
     if (revealed) explainStep(current);
-    $("reveal").setAttribute("aria-expanded",revealed);
-    text("reveal",revealed ? "收起讲解" : "看讲解");
+    $("reveal").hidden = revealed;
     text("practice", "开始解题");
     $("explanation").hidden = !revealed;
-    $("study").classList.toggle("reading",revealed && !free);
+    setReadingLayout(revealed);
     $("history").hidden = !line.length || (!revealed && !practicing && !free);
     $("compare").hidden = !revealed || paths.length < 2;
     $("playback").hidden = practicing || !revealed;
@@ -426,7 +440,6 @@
     text("route",practicing ? "我的走法" : free ? "自由试走" : branch ? "对比走法" : commentary.demo ? "补充演示" : mistake(main?.mark) ? "反例演示" : "书中演示");
     text("step",practicing ? "已走 " + cursor + " 步" : cursor + " / " + line.length + " 步");
     Array.from($("branches").children).forEach((el,i) => el.classList.toggle("active",i+1===branch));
-    text("read",revealed ? "读讲解 ↓" : "看讲解 ↓");
     const coach = $("coach");
     coach.replaceChildren();
     if (practicing) return renderPuzzle();
@@ -434,17 +447,9 @@
     else if (free) coach.append("自由试走中，双方手动。返回演示后可继续逐步读解。");
     else if (!current) coach.append("点选棋谱或用左右箭头，逐步查看每着的用意。");
     else {
-      const label = document.createElement("b");
-      label.textContent = current.label;
-      const reading = document.createElement("span");
-      reading.className = "compactNote";
-      reading.append(label, current.note.why);
-      const context = document.createElement("span");
-      context.className = "chapterTip";
       const key = document.createElement("b");
       key.textContent = "原书要点";
-      context.append(key,ENDGAME_COMMENTARY.ideas[id-1]);
-      coach.append(reading, context);
+      coach.append(key,ENDGAME_COMMENTARY.ideas[id-1]);
     }
   }
   function explainStep(current) {
@@ -680,8 +685,10 @@
   };
   document.addEventListener("keydown", e => {
     if (practicing || e.target.matches("input, select") || document.querySelector("dialog[open]") || e.metaKey || e.altKey || e.ctrlKey) return;
-    if (e.key === "ArrowRight") go(cursor + 1);
-    if (e.key === "ArrowLeft") go(cursor - 1);
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      go(cursor + (e.key === "ArrowRight" ? 1 : -1));
+      focusBoard();
+    }
   });
   const query = new URLSearchParams(location.protocol === "file:" ? location.hash.slice(1) : location.search);
   openBook(Number(query.get("n") || saved.last), query.has("n") ? Number(query.get("fig") || 1)-1 : saved.example);

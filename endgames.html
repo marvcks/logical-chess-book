@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="board-coordinates.css?v=coords2">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css?v=coords2">
+  <link rel="stylesheet" href="endgames.css?v=read1">
 </head>
 <body>
 <header><div class="bar">
@@ -37,26 +37,27 @@
       <button id="next" title="下一步（→）" aria-label="下一步">›</button>
       <button id="copy">复制 FEN</button>
     </div>
-    <div id="tips"><div id="coach" role="status"></div><button id="read"></button></div>
+    <div id="tips"><div id="coach" role="status"></div><button id="read">看讲解 ↓</button></div>
   </section>
   <article>
-    <div class="row chapter"><button id="chapter"></button><button id="star" aria-pressed="false"></button></div>
-    <div class="lessonHeading"><span id="number"></span><h1 id="title"></h1></div>
-    <div id="english" lang="en"></div>
-    <section id="examples" aria-label="本课示例">
-      <div class="row"><strong id="count"></strong><button id="list" aria-expanded="false" aria-controls="topics">本课示例 ﹀</button></div>
-      <div id="track"></div>
-      <div id="topics" hidden></div>
-    </section>
+    <div class="lessonHeading">
+      <h1><span id="number"></span><span id="title"></span></h1>
+      <button id="list" aria-expanded="false" aria-controls="topics"><span id="count"></span></button>
+      <button id="star" aria-pressed="false" aria-label="收藏本课"></button>
+    </div>
+    <div id="topics" hidden></div>
     <section id="study">
-      <div class="row"><h2 id="topic"></h2><small id="figure"></small></div>
-      <p id="question"></p>
-      <div id="task" hidden><div class="row"><b id="taskTitle"></b><small id="myCount"></small></div><div id="taskNote"></div></div>
-      <div id="actions">
-        <button id="reveal" class="primary" aria-expanded="false" aria-controls="explanation">看讲解</button>
-        <button id="practice">重新试走</button>
+      <div id="prompt">
+        <div class="row"><h2 id="topic"></h2><small id="figure"></small></div>
+        <p id="question"></p>
       </div>
-      <div id="tools" class="row"><button id="explore">自由试走</button><button id="nextPuzzle" hidden>下一题　›</button></div>
+      <div id="task" hidden><div class="row"><b id="taskTitle"></b><small id="myCount"></small></div><div id="taskNote"></div></div>
+      <div id="modes">
+        <button id="reveal" class="primary" aria-controls="explanation">看讲解</button>
+        <button id="practice">重新试走</button>
+        <button id="explore" title="双方手动走棋">自由试走</button>
+        <button id="nextPuzzle" hidden>下一题　›</button>
+      </div>
       <div id="explanation" hidden aria-live="polite" aria-atomic="true">
         <div class="note">
           <div class="row"><strong id="reasonTitle"></strong><small id="assessment"></small></div>
@@ -79,7 +80,11 @@
         <p>点选变化，直接跳到分歧处。</p>
         <div id="branches"></div>
       </details>
-      <details id="lessonNote"><summary id="leadLabel">本课要点</summary><p id="lead"></p></details>
+      <details id="lessonNote">
+        <summary>本课要点</summary>
+        <div class="row"><button id="chapter"></button><span id="english" lang="en"></span></div>
+        <p id="lead"></p>
+      </details>
     </section>
     <nav class="row"><button id="back"></button><button id="forward"></button></nav>
     <div class="row pages"><span id="source"></span><button id="done" aria-pressed="false"></button></div>
@@ -108,5 +113,5 @@
 <script src="data/endgames-study.js?v=100r4"></script>
 <script src="data/endgames-puzzles.js?v=100r6"></script>
 <script src="data/endgames-commentary.js?v=100r6"></script>
-<script src="endgames.js?v=coords1"></script>
+<script src="endgames.js?v=read1"></script>
 </body></html>

@@ -29,12 +29,9 @@ main{max-width:1140px;margin:clamp(18px,4vh,46px) auto;padding:0 32px;display:gr
 #prev,#next{font:26px/1 system-ui}
 #copy{font-size:12px}
 article,dialog{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:clamp(20px,2.5vw,36px);box-shadow:var(--shadow-sm)}
-.chapter{border-bottom:1px solid var(--border);padding-bottom:13px}
 #chapter{color:var(--green);padding-left:0;font-weight:700}
 #star[aria-pressed=true]{color:#945e12}
-.eyebrow{color:var(--accent);font:700 13px var(--font-mono);letter-spacing:.09em;margin:26px 0 10px}
 h1,h2{font-family:var(--font-serif);margin:0;line-height:1.42;text-wrap:pretty}
-h1{font-size:clamp(23px,2.2vw,31px);letter-spacing:.01em}
 .wrap{flex-wrap:wrap;margin:10px 0}
 .wrap button{font:600 14px var(--font-mono)}
 #status,p{font-size:14px;color:#625948;line-height:1.8;margin:14px 0}
@@ -81,9 +78,6 @@ input{width:75px}
  .frame{padding:4px}
  article{width:100%}
  .controls{margin-top:9px}.controls button{min-height:36px}
- .chapter{padding-bottom:7px}
- .eyebrow{margin:12px 0 6px}
- h1{font-size:22px}
  #status{margin:9px 0}
 }
 @media(orientation:landscape) and (max-height:560px) and (min-width:586px){
@@ -106,17 +100,31 @@ input{width:75px}
 #hint{margin:0 0 15px;color:var(--green);font-weight:600}
 
 [hidden]{display:none!important}
-article{min-width:0}
-.lessonHeading{display:flex;align-items:baseline;gap:14px;margin:14px 0 3px}
-#number{white-space:nowrap;color:var(--accent);font-size:14px;font-weight:650}
-#english{font:italic 16px/1.4 Georgia,serif;color:var(--muted)}
-#examples{margin:18px 0 20px;color:var(--green);font-size:14px}
-#list,#return{color:var(--green);border:0;background:none;padding:5px 0}
-#track{display:flex;gap:5px}
-#track button{padding:8px 0;border:0;flex:1;background:transparent}
-#track button::after{display:block;content:"";height:5px;border-radius:3px;background:#e7e4d9}
-#track button.before::after{background:#97b3a9}
-#track button.active::after,#track button:hover::after{background:var(--green)}
+article{min-width:0;padding:14px clamp(16px,1.9vw,26px) 18px}
+.lessonHeading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lessonHeading h1{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0;font-size:19px}
+#number{white-space:nowrap;color:var(--accent);font:650 13px var(--font-sans)}
+#title{overflow-wrap:anywhere}
+#list,#return{color:var(--green);border:0;background:none;padding:6px 0}
+#list{white-space:nowrap;font-size:13px;padding:6px}
+#list::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:9px}
+#list[aria-expanded=true]::after{transform:rotate(225deg)}
+#star{font:22px/1 var(--font-sans);padding:5px;width:35px}
+#english{font:italic 15px/1.4 Georgia,serif;color:var(--muted);text-align:right}
+#lessonNote .row{margin-top:8px;flex-wrap:wrap}
+#lessonNote #topic{font-size:16px}
+#lessonNote #question{font-size:15px}
+#topics:not([hidden]){margin-bottom:15px}
+#modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+#modes button{flex:1;min-height:39px;white-space:nowrap;padding:7px 9px}
+#explore{color:var(--muted);font-weight:500}
+#study.reading #modes{border-top:1px solid var(--border);margin:0;padding:13px 0}
+@media(max-width:960px){
+ .lessonHeading,.lessonHeading h1{gap:6px}
+ .lessonHeading h1{font-size:17px}
+ #list,#number{font-size:12px}
+ #modes button{font-size:13px;padding:6px}
+}
 #topics,#branches{display:grid;gap:4px;max-height:290px;overflow:auto;margin:8px 0}
 #topics button,#branches button{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 12px}
 #topics small{margin-left:auto}
@@ -124,10 +132,6 @@ article{min-width:0}
 #topic{font-size:21px;color:var(--green)}
 #figure{white-space:nowrap}
 #question,#lead,#guide{font-size:16px;line-height:1.8;color:#373a32;margin:9px 0 16px}
-#actions{display:flex;gap:10px;align-items:center;margin:8px 0 19px}
-#actions button{min-height:41px;flex:1}
-#actions #reveal[aria-expanded=true]{background:var(--mint);color:var(--green);border-color:#ccdcd3}
-#actions #reveal:only-child{flex:none}
 .note{background:#edf3eb;border-radius:2px 10px 10px 2px;border-left:3px solid #6c9580;padding:12px 16px;margin:0 0 15px}
 .note strong{color:var(--green);font-size:14px}
 .note #guide,.note #hint{margin:4px 0 0;font-size:15px}
@@ -148,15 +152,11 @@ article{min-width:0}
 #done{font-size:13px}
 #status:empty{display:none}
 nav button{min-height:42px;min-width:105px}
-#examples:has(#list[hidden]){margin-bottom:10px}
 #coach:empty{display:none}
 @media(max-width:700px) and (orientation:portrait),(max-width:585px){
  #coach{margin-top:7px;padding:7px 10px;font-size:14px}
- #examples{margin:12px 0}
- .lessonHeading{margin-top:9px}
  #topic{font-size:19px}
  #question{margin-bottom:12px}
- #english{font-size:14px}
  #topics button,#branches button{padding:9px}
 }
 
@@ -208,8 +208,8 @@ nav button{min-height:42px;min-width:105px}
 #promote button:is(:hover, :focus-visible, :active) piece { transform: scale(1); }
 
 #read{display:none}
-#study{scroll-margin-top:16px}
 @media(max-width:700px) and (orientation:portrait),(max-width:585px){
+ main:has(#study.reading) #tips{display:none}
  #tips{display:flex;align-items:center;margin-top:8px;gap:8px}
  #coach{flex:1;margin:0}
  #read{display:block;font-size:13px;color:var(--green);padding:8px}
@@ -241,8 +241,6 @@ nav button{min-height:42px;min-width:105px}
 #task[data-tone=wrong],#coach[data-tone=wrong]{background:#fce9e5;color:#9d2927}
 #task[data-tone=right],#coach[data-tone=right]{background:#dfeee1;color:#17583d}
 #coach[data-tone=hint]{background:#faedce;color:#765000}
-#tools{margin:-10px 0 10px}
-#explore{font-weight:500;font-size:13px;color:var(--muted);background:none;border-color:transparent;padding:5px 0}
 #nextPuzzle{background:var(--green);color:white}
 #moves .record{font:600 14px var(--font-mono);padding:3px 6px}
 #moves .record:last-child{background:var(--mint);color:var(--green);border-radius:5px}
@@ -258,23 +256,15 @@ nav button{min-height:42px;min-width:105px}
 }
 
 /* Keep longer explanations in the reading pane and the current move beside the board. */
-#reasonTitle{font:650 15px/1.5 var(--font-sans);color:var(--green)}
+#reasonTitle{font:650 17px/1.5 var(--font-sans);color:var(--green)}
 #assessment{font-size:12px;color:var(--green);font-weight:600;white-space:nowrap}
 #evidence{border-top:1px solid #194e432a;margin-top:9px;padding-top:9px;font-size:14px;line-height:1.7;color:#45534a}
 #evidence b{font:600 14px/1.6 var(--font-mono);color:var(--green)}
 #explanation.error .note{background:#fcf0e9;border-left-color:#c57a59}
 #explanation.error #assessment{color:#a3381b}
-#explanation #guide{margin-top:6px;font-size:16px;line-height:1.75}
+#explanation #guide{margin-top:7px;font-size:17px;line-height:1.8}
 #coach{overflow-wrap:anywhere}
 #branches button span{font-size:14px}
 #branches button b{min-width:78px}
-@media(max-width:380px){#reasonTitle,#assessment{font-size:12px}}
+@media(max-width:960px){#reasonTitle{font-size:15px}#explanation #guide{font-size:16px}}
 #evidence button{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0;color:var(--green);font-size:13px}
-#coach .compactNote{display:none}
-#study.reading #actions{margin-bottom:12px}
-#study.reading #tools{margin:-5px 0 6px}
-#study.reading #question{margin-bottom:10px}
-@media(max-width:700px) and (orientation:portrait),(max-width:585px){
- #coach .chapterTip{display:none}
- #coach .compactNote{display:inline}
-}
