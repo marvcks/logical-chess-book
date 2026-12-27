@@ -969,11 +969,6 @@ cg-board square.selected {
   box-shadow: var(--shadow-xs);
 }
 
-.reader-tip-inline {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
 /* Continuous Book Prose Flow */
 .book-prose {
   display: flex;
@@ -1751,10 +1746,6 @@ body.hide-inline-eval .move-eval-pill {
 
   .opener-sub {
     font-size: 12px;
-  }
-
-  .reader-tip-inline {
-    display: none;
   }
 
   .move-card {
