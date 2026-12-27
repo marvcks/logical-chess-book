@@ -34,7 +34,7 @@ window.initChessBookReader = function (requestedGameId) {
   if (bookId === "fischer") {
     document.body.classList.add("fischer");
     document.querySelector(".colophon-desc").textContent =
-      "《My 60 Memorable Games》· 据 1969 年版译编。拉里·埃文斯撰写导言，鲍比·菲舍尔评注。第一人称沿用原书。实战谱参考 PGN Mentor，练习与引擎评估由本站补充。";
+      "《My 60 Memorable Games》· 据 1969 年版译编。拉里·埃文斯撰写导言，鲍比·菲舍尔评注。第一人称沿用原书。实战谱参考 PGN Mentor，引擎评估由本站补充。";
   }
 
   // Populate dynamic page metadata & headers from loaded game
@@ -1083,17 +1083,9 @@ window.initChessBookReader = function (requestedGameId) {
     introBody.className = "move-body";
     if (game.focus) {
       introCard.querySelector(".move-san-btn").textContent = game.subtitle || "本局导读";
-      introCard.querySelector(".move-side-tag").textContent =
-        `埃文斯导言 · 原书 ${game.pages.join("–")} 页`;
+      introCard.querySelector(".move-side-tag").textContent = "埃文斯导言";
     }
     game.intro.forEach((b) => introBody.appendChild(renderRichParagraph(b.text)));
-    if (game.study) {
-      const study = document.createElement("details");
-      study.className = "study-questions";
-      study.innerHTML = "<summary>本站练习 · 先想一想</summary>";
-      for (const b of game.study) study.appendChild(renderRichParagraph(b.text));
-      introBody.appendChild(study);
-    }
     if (game.focus) {
       const links = document.createElement("div");
       links.className = "diagram-links";
@@ -1110,7 +1102,7 @@ window.initChessBookReader = function (requestedGameId) {
       jump("看关键着法", () => goToMainPly(game.focus));
       const notation = m => m.moveNumber + (m.side === "white" ? "." : "...") + m.san;
       const diagrams = game.moves.filter(m => m.diagramPage).map(m => ({
-        page: m.diagramPage, text: m.diagram + " · " + notation(m), run: () => goToMainPly(m.ply)
+        page: m.diagramPage, text: notation(m), run: () => goToMainPly(m.ply)
       }));
       for (const [vid, branch] of Object.entries(game.variations)) {
         if (branch.diagramStep !== undefined) diagrams.push({
@@ -1131,7 +1123,7 @@ window.initChessBookReader = function (requestedGameId) {
     let scoreRun = null;
     game.moves.forEach((mv) => {
       // In continuous reading mode keep unannotated moves together, as in print.
-      if (game.study && !mv.blocks.length && !mv.diagram) {
+      if (bookId === "fischer" && !mv.blocks.length && !mv.diagramPage && mv.ply !== game.focus) {
         if (!scoreRun) {
           scoreRun = document.createElement("div");
           scoreRun.className = "score-run";
@@ -1165,7 +1157,7 @@ window.initChessBookReader = function (requestedGameId) {
         <div class="move-head-left">
           <button type="button" class="move-san-btn">${prefix} ${mv.san}${mv.nag || ""}</button>
           <span class="move-side-tag">${mv.side === "white" ? "白方" : "黑方"}</span>
-          ${mv.diagram ? `<span class="diagram-tag">原书 ${mv.diagram}</span>` : ""}
+          ${mv.diagramPage ? '<span class="diagram-tag">棋图</span>' : ""}
         </div>
         <span class="move-eval-pill ${evNeg ? "neg" : ""}" title="Stockfish 深度 ${preDepth} 评估">${evStr}</span>
       `;
@@ -1175,20 +1167,10 @@ window.initChessBookReader = function (requestedGameId) {
       const body = document.createElement("div");
       body.className = "move-body";
 
-      let prevSource = "";
       mv.blocks.forEach((blk) => {
         if (blk.type === "p") {
           const p = renderRichParagraph(blk.text);
-          if (blk.source) {
-            p.classList.add("note-" + blk.source);
-            if (blk.source === "study" && prevSource !== "study") {
-              const credit = document.createElement("span");
-              credit.className = "note-credit";
-              credit.textContent = "本站解题";
-              p.prepend(credit);
-            }
-            prevSource = blk.source;
-          }
+          if (blk.source) p.classList.add("note-" + blk.source);
           body.appendChild(p);
         } else if (blk.type === "principle") {
           const box = document.createElement("div");
@@ -1442,17 +1424,12 @@ window.initChessBookReader = function (requestedGameId) {
       caption.textContent = "";
       if (state.mode === "main" && m) {
         caption.textContent = m.moveNumber + (m.side === "white" ? "." : "...") + m.san;
-        const notes = active.querySelectorAll(".note-fischer, .note-study");
-        if (notes.length) {
-          for (const note of notes) {
-            const text = document.createElement("span");
-            text.className = "mobile-note";
-            text.textContent = Array.from(note.childNodes, node =>
-              node.textContent + (node.classList?.contains("note-credit") ? "　" : "")
-            ).join("");
-            caption.appendChild(text);
-          }
-        } else if (m.diagram) caption.append(" · 原书 " + m.diagram);
+        for (const note of active.querySelectorAll(".note-fischer")) {
+          const text = document.createElement("span");
+          text.className = "mobile-note";
+          text.textContent = note.textContent;
+          caption.appendChild(text);
+        }
       }
       if (notePlies.length) {
         const prev = notePlies.findLast(ply => ply < state.mainPly);

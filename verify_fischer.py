@@ -23,9 +23,10 @@ def main():
         assert g["title"].endswith(entry["title"])
         assert g["pages"][0] == pages
         pages = g["pages"][1] + 1
-        assert g["subtitle"] and g["intro"] and g["study"]
+        assert g["subtitle"] and g["intro"] and "study" not in g
         assert all(b["source"] == "evans" for b in g["intro"])
-        assert any(b["source"] == "study" for b in g["moves"][g["focus"] - 1]["blocks"])
+        assert all(b["source"] in {"variation", "fischer"} for m in g["moves"] for b in m["blocks"])
+        assert all(" 页" not in b["text"] for m in g["moves"] for b in m["blocks"] if b["source"] == "variation")
         notes = [b for move in g["moves"] for b in move["blocks"] if b["source"] == "fischer"]
         assert notes and all(b["text"].strip() for b in notes)
         # A page can start in the middle of an annotation or contain only a diagram.
@@ -38,6 +39,7 @@ def main():
         )
         assert g["preDepth"] == 15 and g["variations"]
         for v in g["variations"].values():
+            assert " 页" not in v["label"]
             i = v["anchorPly"]
             assert i == len(g["moves"]) or v["steps"][0]["uci"] != g["moves"][i]["uci"]
             if "diagramStep" in v:
@@ -53,7 +55,7 @@ def main():
         totals["draw" if g["result"] == "1/2-1/2" else
                "win" if (g["white"] == "菲舍尔") == (g["result"] == "1-0") else "loss"] += 1
         try:
-            verify({**g, "intro": g["intro"] + g["study"]}, require_all_notes=False, min_depth=15)
+            verify(g, require_all_notes=False, min_depth=15)
         except Exception as exc:
             raise ValueError(gid) from exc
     assert pages == 381 and totals["diagrams"] == 251 and totals["plies"] == 4730

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="vendor/chessground.cburnett.css" />
   <link rel="stylesheet" href="shared.css?v=20261225g" />
   <link rel="stylesheet" href="style.css?v=20261226a" />
-  <link rel="stylesheet" href="fischer.css?v=f60r2" />
+  <link rel="stylesheet" href="fischer.css?v=f60r5" />
 </head>
 <body data-board-theme="walnut">
   <!-- Unified Minimal Topbar -->
@@ -338,11 +338,11 @@
   <script src="site-config.js?v=20261225g"></script>
   <script src="reading-stats.js?v=f60r2"></script>
   <script src="data/catalog.js?v=20261226a"></script>
-  <script src="data/fischer/catalog.js?v=f60r2"></script>
+  <script src="data/fischer/catalog.js?v=f60r5"></script>
   <script src="vendor/chess-bundle.js"></script>
   <script src="browser-engine.js?v=20261225c"></script>
   <script src="shared.js?v=20261225c"></script>
-  <script src="app.js?v=f60r3"></script>
+  <script src="app.js?v=f60r5"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -350,7 +350,7 @@
       var rawGame = params.get("game") || "game01";
       var safeGame = /^game\d{2}$/.test(rawGame) ? rawGame : "game01";
       var script = document.createElement("script");
-      script.src = fischer ? "data/fischer/" + safeGame + ".js?v=f60r2" : "data/" + safeGame + ".js?v=20261226a";
+      script.src = fischer ? "data/fischer/" + safeGame + ".js?v=f60r5" : "data/" + safeGame + ".js?v=20261226a";
       script.onload = function () {
         if (typeof window.initChessBookReader === "function") {
           window.initChessBookReader(safeGame);
