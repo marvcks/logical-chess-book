@@ -937,7 +937,7 @@
         },
         {
           "type": "p",
-          "text": "但在实施之前，白方发现了其中的陷阱：若黑方用车吃回 {{var:v_15_Nxf7_R:1|15...Rxf7}} {{var:v_15_Nxf7_R:2|16.Qxg6+}} {{var:v_15_Nxf7_R:3|Rg7}} {{var:v_15_Nxf7_R:4|17.Qxh6}} {{var:v_15_Nxf7_R:5|Nxd4!}}，黑方突然成为进攻者，威胁 18...Ne2+ 19.Kh1 Bxg2# 以及 18...Rxg2+！"
+          "text": "但在实施之前，白方发现了其中的陷阱：若黑方用车吃回 {{var:v_15_Nxf7_R:1|15...Rxf7}} {{var:v_15_Nxf7_R:2|16.Qxg6+}} {{var:v_15_Nxf7_R:3|Rg7}} {{var:v_15_Nxf7_R:4|17.Qxh6}} {{var:v_15_Nxf7_R:5|Nxd4!}}，黑方突然成为进攻者，威胁【演示补着 {{var:v_15_Nxf7_R_threat:6|18.a3}}】{{var:v_15_Nxf7_R_threat:7|18...Ne2+}} {{var:v_15_Nxf7_R_threat:8|19.Kh1}} {{var:v_15_Nxf7_R_threat:9|Bxg2#}} 以及 18...Rxg2+！"
         },
         {
           "type": "p",
@@ -2251,6 +2251,134 @@
         }
       ],
       "id": "v_15_Nxf7_R",
+      "anchorPly": 28
+    },
+    "v_15_Nxf7_R_threat": {
+      "label": "演示补着 18.a3 18...Ne2+ 19.Kh1 Bxg2#",
+      "baseFen": "r2q1rk1/pb3p2/2n1pbpp/1p4N1/2pPQ3/2P5/PPB2PPP/R1B2RK1 w - - 0 15",
+      "steps": [
+        {
+          "san": "Nxf7",
+          "uci": "g5f7",
+          "from": "g5",
+          "to": "f7",
+          "fen": "r2q1rk1/pb3N2/2n1pbpp/1p6/2pPQ3/2P5/PPB2PPP/R1B2RK1 b - - 0 15",
+          "turn": "black",
+          "moveNumber": 15,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Rxf7",
+          "uci": "f8f7",
+          "from": "f8",
+          "to": "f7",
+          "fen": "r2q2k1/pb3r2/2n1pbpp/1p6/2pPQ3/2P5/PPB2PPP/R1B2RK1 w - - 0 16",
+          "turn": "white",
+          "moveNumber": 15,
+          "side": "black",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Qxg6+",
+          "uci": "e4g6",
+          "from": "e4",
+          "to": "g6",
+          "fen": "r2q2k1/pb3r2/2n1pbQp/1p6/2pP4/2P5/PPB2PPP/R1B2RK1 b - - 0 16",
+          "turn": "black",
+          "moveNumber": 16,
+          "side": "white",
+          "check": true,
+          "checkmate": false
+        },
+        {
+          "san": "Rg7",
+          "uci": "f7g7",
+          "from": "f7",
+          "to": "g7",
+          "fen": "r2q2k1/pb4r1/2n1pbQp/1p6/2pP4/2P5/PPB2PPP/R1B2RK1 w - - 1 17",
+          "turn": "white",
+          "moveNumber": 16,
+          "side": "black",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Qxh6",
+          "uci": "g6h6",
+          "from": "g6",
+          "to": "h6",
+          "fen": "r2q2k1/pb4r1/2n1pb1Q/1p6/2pP4/2P5/PPB2PPP/R1B2RK1 b - - 0 17",
+          "turn": "black",
+          "moveNumber": 17,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Nxd4",
+          "uci": "c6d4",
+          "from": "c6",
+          "to": "d4",
+          "fen": "r2q2k1/pb4r1/4pb1Q/1p6/2pn4/2P5/PPB2PPP/R1B2RK1 w - - 0 18",
+          "turn": "white",
+          "moveNumber": 17,
+          "side": "black",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "a3",
+          "uci": "a2a3",
+          "from": "a2",
+          "to": "a3",
+          "fen": "r2q2k1/pb4r1/4pb1Q/1p6/2pn4/P1P5/1PB2PPP/R1B2RK1 b - - 0 18",
+          "turn": "black",
+          "moveNumber": 18,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Ne2+",
+          "uci": "d4e2",
+          "from": "d4",
+          "to": "e2",
+          "fen": "r2q2k1/pb4r1/4pb1Q/1p6/2p5/P1P5/1PB1nPPP/R1B2RK1 w - - 1 19",
+          "turn": "white",
+          "moveNumber": 18,
+          "side": "black",
+          "check": true,
+          "checkmate": false
+        },
+        {
+          "san": "Kh1",
+          "uci": "g1h1",
+          "from": "g1",
+          "to": "h1",
+          "fen": "r2q2k1/pb4r1/4pb1Q/1p6/2p5/P1P5/1PB1nPPP/R1B2R1K b - - 2 19",
+          "turn": "black",
+          "moveNumber": 19,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Bxg2#",
+          "uci": "b7g2",
+          "from": "b7",
+          "to": "g2",
+          "fen": "r2q2k1/p5r1/4pb1Q/1p6/2p5/P1P5/1PB1nPbP/R1B2R1K w - - 0 20",
+          "turn": "white",
+          "moveNumber": 19,
+          "side": "black",
+          "check": true,
+          "checkmate": true
+        }
+      ],
+      "id": "v_15_Nxf7_R_threat",
       "anchorPly": 28
     },
     "v_16_Kh8": {
@@ -21024,6 +21152,300 @@
               "uci": "h8g8",
               "moveNumber": 18,
               "side": "black"
+            }
+          ]
+        }
+      ]
+    },
+    "r2q2k1/pb4r1/4pb1Q/1p6/2p5/P1P5/1PB1nPPP/R1B2R1K b - - 2 19": {
+      "depth": 18,
+      "scoreCp": -9999,
+      "mate": -1,
+      "lines": [
+        {
+          "multipv": 1,
+          "depth": 18,
+          "scoreCp": -9999,
+          "mate": -1,
+          "pv": [
+            {
+              "san": "Bxg2#",
+              "uci": "b7g2",
+              "moveNumber": 19,
+              "side": "black"
+            }
+          ]
+        },
+        {
+          "multipv": 2,
+          "depth": 18,
+          "scoreCp": -811,
+          "mate": null,
+          "pv": [
+            {
+              "san": "Nxc1",
+              "uci": "e2c1",
+              "moveNumber": 19,
+              "side": "black"
+            },
+            {
+              "san": "f3",
+              "uci": "f2f3",
+              "moveNumber": 20,
+              "side": "white"
+            },
+            {
+              "san": "Nd3",
+              "uci": "c1d3",
+              "moveNumber": 20,
+              "side": "black"
+            },
+            {
+              "san": "Bxd3",
+              "uci": "c2d3",
+              "moveNumber": 21,
+              "side": "white"
+            },
+            {
+              "san": "cxd3",
+              "uci": "c4d3",
+              "moveNumber": 21,
+              "side": "black"
+            },
+            {
+              "san": "Rad1",
+              "uci": "a1d1",
+              "moveNumber": 22,
+              "side": "white"
+            },
+            {
+              "san": "Qe7",
+              "uci": "d8e7",
+              "moveNumber": 22,
+              "side": "black"
+            },
+            {
+              "san": "Rxd3",
+              "uci": "d1d3",
+              "moveNumber": 23,
+              "side": "white"
+            }
+          ]
+        },
+        {
+          "multipv": 3,
+          "depth": 18,
+          "scoreCp": -785,
+          "mate": null,
+          "pv": [
+            {
+              "san": "Nd4",
+              "uci": "e2d4",
+              "moveNumber": 19,
+              "side": "black"
+            },
+            {
+              "san": "cxd4",
+              "uci": "c3d4",
+              "moveNumber": 20,
+              "side": "white"
+            },
+            {
+              "san": "Bxg2+",
+              "uci": "b7g2",
+              "moveNumber": 20,
+              "side": "black"
+            },
+            {
+              "san": "Kg1",
+              "uci": "h1g1",
+              "moveNumber": 21,
+              "side": "white"
+            },
+            {
+              "san": "Bh3+",
+              "uci": "g2h3",
+              "moveNumber": 21,
+              "side": "black"
+            },
+            {
+              "san": "Qxg7+",
+              "uci": "h6g7",
+              "moveNumber": 22,
+              "side": "white"
+            },
+            {
+              "san": "Kxg7",
+              "uci": "g8g7",
+              "moveNumber": 22,
+              "side": "black"
+            },
+            {
+              "san": "Re1",
+              "uci": "f1e1",
+              "moveNumber": 23,
+              "side": "white"
+            }
+          ]
+        }
+      ]
+    },
+    "r2q2k1/p5r1/4pb1Q/1p6/2p5/P1P5/1PB1nPbP/R1B2R1K w - - 0 20": {
+      "depth": 0,
+      "scoreCp": -10000,
+      "mate": 0,
+      "mateWinner": "black",
+      "lines": []
+    },
+    "r2q2k1/pb4r1/4pb1Q/1p6/2p5/P1P5/1PB1nPPP/R1B2RK1 w - - 1 19": {
+      "depth": 18,
+      "scoreCp": -9999,
+      "mate": -1,
+      "lines": [
+        {
+          "multipv": 1,
+          "depth": 18,
+          "scoreCp": -9999,
+          "mate": -1,
+          "pv": [
+            {
+              "san": "Kh1",
+              "uci": "g1h1",
+              "moveNumber": 19,
+              "side": "white"
+            },
+            {
+              "san": "Bxg2#",
+              "uci": "b7g2",
+              "moveNumber": 19,
+              "side": "black"
+            }
+          ]
+        }
+      ]
+    },
+    "r2q2k1/pb4r1/4pb1Q/1p6/2pn4/P1P5/1PB2PPP/R1B2RK1 b - - 0 18": {
+      "depth": 18,
+      "scoreCp": -9998,
+      "mate": -2,
+      "lines": [
+        {
+          "multipv": 1,
+          "depth": 18,
+          "scoreCp": -9998,
+          "mate": -2,
+          "pv": [
+            {
+              "san": "Ne2+",
+              "uci": "d4e2",
+              "moveNumber": 18,
+              "side": "black"
+            },
+            {
+              "san": "Kh1",
+              "uci": "g1h1",
+              "moveNumber": 19,
+              "side": "white"
+            },
+            {
+              "san": "Bxg2#",
+              "uci": "b7g2",
+              "moveNumber": 19,
+              "side": "black"
+            }
+          ]
+        },
+        {
+          "multipv": 2,
+          "depth": 18,
+          "scoreCp": -9997,
+          "mate": -3,
+          "pv": [
+            {
+              "san": "Rxg2+",
+              "uci": "g7g2",
+              "moveNumber": 18,
+              "side": "black"
+            },
+            {
+              "san": "Kh1",
+              "uci": "g1h1",
+              "moveNumber": 19,
+              "side": "white"
+            },
+            {
+              "san": "Rg1+",
+              "uci": "g2g1",
+              "moveNumber": 19,
+              "side": "black"
+            },
+            {
+              "san": "Kxg1",
+              "uci": "h1g1",
+              "moveNumber": 20,
+              "side": "white"
+            },
+            {
+              "san": "Ne2#",
+              "uci": "d4e2",
+              "moveNumber": 20,
+              "side": "black"
+            }
+          ]
+        },
+        {
+          "multipv": 3,
+          "depth": 18,
+          "scoreCp": -972,
+          "mate": null,
+          "pv": [
+            {
+              "san": "Nxc2",
+              "uci": "d4c2",
+              "moveNumber": 18,
+              "side": "black"
+            },
+            {
+              "san": "f3",
+              "uci": "f2f3",
+              "moveNumber": 19,
+              "side": "white"
+            },
+            {
+              "san": "Nxa1",
+              "uci": "c2a1",
+              "moveNumber": 19,
+              "side": "black"
+            },
+            {
+              "san": "Bf4",
+              "uci": "c1f4",
+              "moveNumber": 20,
+              "side": "white"
+            },
+            {
+              "san": "e5",
+              "uci": "e6e5",
+              "moveNumber": 20,
+              "side": "black"
+            },
+            {
+              "san": "Bg3",
+              "uci": "f4g3",
+              "moveNumber": 21,
+              "side": "white"
+            },
+            {
+              "san": "Qe7",
+              "uci": "d8e7",
+              "moveNumber": 21,
+              "side": "black"
+            },
+            {
+              "san": "Rxa1",
+              "uci": "f1a1",
+              "moveNumber": 22,
+              "side": "white"
             }
           ]
         }

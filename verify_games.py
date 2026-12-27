@@ -10,6 +10,12 @@ DATA = Path(__file__).resolve().parent / "data"
 INLINE = re.compile(r"\{\{(var|ply|sq):([^|]+)\|([^}]+)\}\}")
 
 
+# A numbered move followed by another move is a line, even if it is
+# hypothetical. Mask linked tokens with a separator before scanning prose.
+SAN = r"(?:[KQRNB][a-h1-8]?x?[a-h][1-8]|(?:[a-h]x)?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?[!?]*"
+UNLINKED_LINE = re.compile(rf"\d+\.+\s*{SAN}\s*(?:\d+\.+\s*)?{SAN}")
+
+
 def step(board, record, pv=False):
     move = chess.Move.from_uci(record["uci"])
     assert move in board.legal_moves and board.san(move) == record["san"], record
@@ -49,6 +55,10 @@ def verify(g, *, require_all_notes=True, min_depth=18):
     for block in blocks:
         text = block.get("text", "")
         assert not any(s in text for s in ("![", "<table", "```", "\\mathrm", "{{var:@"))
+        if require_all_notes:
+            plain_moves = INLINE.sub("•", text)
+            assert not UNLINKED_LINE.search(plain_moves), text
+            assert not re.search(r"【演示补着\s+[^•\s]", plain_moves), text
         plain = INLINE.sub("", text)
         assert "{{" not in plain and "}}" not in plain
         for kind, key, label in INLINE.findall(text):
@@ -91,6 +101,14 @@ def main():
         assert g["title"].split(" · ", 1)[1] in catalog
         source = (DATA / f"{gid}.js").read_text().split(f".{gid} = ", 1)[1]
         assert json.loads(source.strip().removesuffix(";")) == g
+        if i in (16, 18, 19):
+            demo = g["variations"]["queen_recapture"]
+            assert demo["anchorPly"] == 3 and demo["demoStart"] == 1
+            assert [m["uci"] for m in demo["steps"]] == ["c7c6", "c4d5", "d8d5", "b1c3", "d5a5", "e2e4"]
+            assert all(m["note"] for m in demo["steps"])
+            buttons = [key for b in g["moves"][2]["blocks"] for kind, key, _ in INLINE.findall(b["text"])
+                       if kind == "var" and key.startswith("queen_recapture:")]
+            assert buttons == [f"queen_recapture:{j}" for j in range(6)]
         try:
             verify(g)
         except Exception as err:

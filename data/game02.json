@@ -943,7 +943,7 @@
         },
         {
           "type": "p",
-          "text": "如果尝试 {{var:v_14_Nxg4:0|14.Nxg4}} {{var:v_14_Nxg4:1|Bxg4}}（攻击后）{{var:v_14_Nxg4:2|15.Qc2}} {{var:v_14_Nxg4:3|Bf3}}（威胁 16...Rxg2+ 17.Kh1 Qh4#）{{var:v_14_Nxg4:4|16.g3}} {{var:v_14_Nxg4:5|Qh4!}}，将在 h1 将杀。黑方巧妙地利用了白方被牵制的兵的无奈。"
+          "text": "如果尝试 {{var:v_14_Nxg4:0|14.Nxg4}} {{var:v_14_Nxg4:1|Bxg4}}（攻击后）{{var:v_14_Nxg4:2|15.Qc2}} {{var:v_14_Nxg4:3|Bf3}}（威胁【演示补着 {{var:v_14_Nxg4_threat:4|16.a3}}】{{var:v_14_Nxg4_threat:5|16...Rxg2+}} {{var:v_14_Nxg4_threat:6|17.Kh1}} {{var:v_14_Nxg4_threat:7|Qh4#}}）{{var:v_14_Nxg4:4|16.g3}} {{var:v_14_Nxg4:5|Qh4!}}，将在 h1 将杀。黑方巧妙地利用了白方被牵制的兵的无奈。"
         }
       ]
     },
@@ -1652,6 +1652,110 @@
         }
       ],
       "id": "v_14_Nxg4",
+      "anchorPly": 26
+    },
+    "v_14_Nxg4_threat": {
+      "label": "演示补着 16.a3 16...Rxg2+ 17.Kh1 Qh4#",
+      "baseFen": "rnb1k1r1/ppp1qp2/1b1p3B/3Pp3/4P1n1/2PB4/PP2QPPN/RN3RK1 w q - 0 14",
+      "steps": [
+        {
+          "san": "Nxg4",
+          "uci": "h2g4",
+          "from": "h2",
+          "to": "g4",
+          "fen": "rnb1k1r1/ppp1qp2/1b1p3B/3Pp3/4P1N1/2PB4/PP2QPP1/RN3RK1 b q - 0 14",
+          "turn": "black",
+          "moveNumber": 14,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Bxg4",
+          "uci": "c8g4",
+          "from": "c8",
+          "to": "g4",
+          "fen": "rn2k1r1/ppp1qp2/1b1p3B/3Pp3/4P1b1/2PB4/PP2QPP1/RN3RK1 w q - 0 15",
+          "turn": "white",
+          "moveNumber": 14,
+          "side": "black",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Qc2",
+          "uci": "e2c2",
+          "from": "e2",
+          "to": "c2",
+          "fen": "rn2k1r1/ppp1qp2/1b1p3B/3Pp3/4P1b1/2PB4/PPQ2PP1/RN3RK1 b q - 1 15",
+          "turn": "black",
+          "moveNumber": 15,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Bf3",
+          "uci": "g4f3",
+          "from": "g4",
+          "to": "f3",
+          "fen": "rn2k1r1/ppp1qp2/1b1p3B/3Pp3/4P3/2PB1b2/PPQ2PP1/RN3RK1 w q - 2 16",
+          "turn": "white",
+          "moveNumber": 15,
+          "side": "black",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "a3",
+          "uci": "a2a3",
+          "from": "a2",
+          "to": "a3",
+          "fen": "rn2k1r1/ppp1qp2/1b1p3B/3Pp3/4P3/P1PB1b2/1PQ2PP1/RN3RK1 b q - 0 16",
+          "turn": "black",
+          "moveNumber": 16,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Rxg2+",
+          "uci": "g8g2",
+          "from": "g8",
+          "to": "g2",
+          "fen": "rn2k3/ppp1qp2/1b1p3B/3Pp3/4P3/P1PB1b2/1PQ2Pr1/RN3RK1 w q - 0 17",
+          "turn": "white",
+          "moveNumber": 16,
+          "side": "black",
+          "check": true,
+          "checkmate": false
+        },
+        {
+          "san": "Kh1",
+          "uci": "g1h1",
+          "from": "g1",
+          "to": "h1",
+          "fen": "rn2k3/ppp1qp2/1b1p3B/3Pp3/4P3/P1PB1b2/1PQ2Pr1/RN3R1K b q - 1 17",
+          "turn": "black",
+          "moveNumber": 17,
+          "side": "white",
+          "check": false,
+          "checkmate": false
+        },
+        {
+          "san": "Qh4#",
+          "uci": "e7h4",
+          "from": "e7",
+          "to": "h4",
+          "fen": "rn2k3/ppp2p2/1b1p3B/3Pp3/4P2q/P1PB1b2/1PQ2Pr1/RN3R1K w q - 2 18",
+          "turn": "white",
+          "moveNumber": 17,
+          "side": "black",
+          "check": true,
+          "checkmate": true
+        }
+      ],
+      "id": "v_14_Nxg4_threat",
       "anchorPly": 26
     },
     "v_15_Bxb6_mate": {
@@ -16140,6 +16244,258 @@
       "mate": 0,
       "mateWinner": "black",
       "lines": []
+    },
+    "rn2k3/ppp2p2/1b1p3B/3Pp3/4P2q/P1PB1b2/1PQ2Pr1/RN3R1K w q - 2 18": {
+      "depth": 0,
+      "scoreCp": -10000,
+      "mate": 0,
+      "mateWinner": "black",
+      "lines": []
+    },
+    "rn2k3/ppp1qp2/1b1p3B/3Pp3/4P3/P1PB1b2/1PQ2Pr1/RN3RK1 w q - 0 17": {
+      "depth": 18,
+      "scoreCp": -9999,
+      "mate": -1,
+      "lines": [
+        {
+          "multipv": 1,
+          "depth": 18,
+          "scoreCp": -9999,
+          "mate": -1,
+          "pv": [
+            {
+              "san": "Kh1",
+              "uci": "g1h1",
+              "moveNumber": 17,
+              "side": "white"
+            },
+            {
+              "san": "Qh4#",
+              "uci": "e7h4",
+              "moveNumber": 17,
+              "side": "black"
+            }
+          ]
+        }
+      ]
+    },
+    "rn2k1r1/ppp1qp2/1b1p3B/3Pp3/4P3/P1PB1b2/1PQ2PP1/RN3RK1 b q - 0 16": {
+      "depth": 18,
+      "scoreCp": -9998,
+      "mate": -2,
+      "lines": [
+        {
+          "multipv": 1,
+          "depth": 18,
+          "scoreCp": -9998,
+          "mate": -2,
+          "pv": [
+            {
+              "san": "Rxg2+",
+              "uci": "g8g2",
+              "moveNumber": 16,
+              "side": "black"
+            },
+            {
+              "san": "Kh1",
+              "uci": "g1h1",
+              "moveNumber": 17,
+              "side": "white"
+            },
+            {
+              "san": "Qh4#",
+              "uci": "e7h4",
+              "moveNumber": 17,
+              "side": "black"
+            }
+          ]
+        },
+        {
+          "multipv": 2,
+          "depth": 18,
+          "scoreCp": -9995,
+          "mate": -5,
+          "pv": [
+            {
+              "san": "Qh4",
+              "uci": "e7h4",
+              "moveNumber": 16,
+              "side": "black"
+            },
+            {
+              "san": "Bb5+",
+              "uci": "d3b5",
+              "moveNumber": 17,
+              "side": "white"
+            },
+            {
+              "san": "c6",
+              "uci": "c7c6",
+              "moveNumber": 17,
+              "side": "black"
+            },
+            {
+              "san": "Bxc6+",
+              "uci": "b5c6",
+              "moveNumber": 18,
+              "side": "white"
+            },
+            {
+              "san": "bxc6",
+              "uci": "b7c6",
+              "moveNumber": 18,
+              "side": "black"
+            },
+            {
+              "san": "Bg5",
+              "uci": "h6g5",
+              "moveNumber": 19,
+              "side": "white"
+            },
+            {
+              "san": "Qg4",
+              "uci": "h4g4",
+              "moveNumber": 19,
+              "side": "black"
+            },
+            {
+              "san": "Re1",
+              "uci": "f1e1",
+              "moveNumber": 20,
+              "side": "white"
+            }
+          ]
+        },
+        {
+          "multipv": 3,
+          "depth": 18,
+          "scoreCp": -9994,
+          "mate": -6,
+          "pv": [
+            {
+              "san": "Qd7",
+              "uci": "e7d7",
+              "moveNumber": 16,
+              "side": "black"
+            },
+            {
+              "san": "Rd1",
+              "uci": "f1d1",
+              "moveNumber": 17,
+              "side": "white"
+            },
+            {
+              "san": "Qh3",
+              "uci": "d7h3",
+              "moveNumber": 17,
+              "side": "black"
+            },
+            {
+              "san": "Qa4+",
+              "uci": "c2a4",
+              "moveNumber": 18,
+              "side": "white"
+            },
+            {
+              "san": "c6",
+              "uci": "c7c6",
+              "moveNumber": 18,
+              "side": "black"
+            },
+            {
+              "san": "Qxc6+",
+              "uci": "a4c6",
+              "moveNumber": 19,
+              "side": "white"
+            },
+            {
+              "san": "bxc6",
+              "uci": "b7c6",
+              "moveNumber": 19,
+              "side": "black"
+            },
+            {
+              "san": "Bf1",
+              "uci": "d3f1",
+              "moveNumber": 20,
+              "side": "white"
+            }
+          ]
+        }
+      ]
+    },
+    "rn2k3/ppp1qp2/1b1p3B/3Pp3/4P3/P1PB1b2/1PQ2Pr1/RN3R1K b q - 1 17": {
+      "depth": 18,
+      "scoreCp": -9999,
+      "mate": -1,
+      "lines": [
+        {
+          "multipv": 1,
+          "depth": 18,
+          "scoreCp": -9999,
+          "mate": -1,
+          "pv": [
+            {
+              "san": "Qh4#",
+              "uci": "e7h4",
+              "moveNumber": 17,
+              "side": "black"
+            }
+          ]
+        },
+        {
+          "multipv": 2,
+          "depth": 18,
+          "scoreCp": -9998,
+          "mate": -2,
+          "pv": [
+            {
+              "san": "Rg8+",
+              "uci": "g2g8",
+              "moveNumber": 17,
+              "side": "black"
+            },
+            {
+              "san": "Kh2",
+              "uci": "h1h2",
+              "moveNumber": 18,
+              "side": "white"
+            },
+            {
+              "san": "Qh4#",
+              "uci": "e7h4",
+              "moveNumber": 18,
+              "side": "black"
+            }
+          ]
+        },
+        {
+          "multipv": 3,
+          "depth": 18,
+          "scoreCp": -9998,
+          "mate": -2,
+          "pv": [
+            {
+              "san": "Rg3+",
+              "uci": "g2g3",
+              "moveNumber": 17,
+              "side": "black"
+            },
+            {
+              "san": "Kh2",
+              "uci": "h1h2",
+              "moveNumber": 18,
+              "side": "white"
+            },
+            {
+              "san": "Qh4#",
+              "uci": "e7h4",
+              "moveNumber": 18,
+              "side": "black"
+            }
+          ]
+        }
+      ]
     }
   }
 }

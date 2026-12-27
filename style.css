@@ -201,6 +201,7 @@ kbd {
 }
 
 .stage-panel {
+  scroll-margin-top: 66px;
   padding: 11px 12px;
 }
 
@@ -540,6 +541,11 @@ cg-board square.selected {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+body:not(.fischer) .mode-variation .branch-desc {
+  white-space: normal;
+  line-height: 1.55;
 }
 
 .branch-actions {
@@ -1081,6 +1087,25 @@ body.hide-inline-eval .move-eval-pill {
 }
 
 /* Inline Interactive Chips */
+.inline-demo {
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  background: var(--var-color);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 2px 9px;
+  margin: 0 4px 0 0;
+  line-height: 1.65;
+  cursor: pointer;
+}
+
+.inline-demo:hover {
+  filter: brightness(1.15);
+}
+
 .inline-var,
 .inline-ply {
   display: inline-flex;
@@ -1691,6 +1716,34 @@ body.hide-inline-eval .move-eval-pill {
 
   .branch-banner {
     order: 1;
+  }
+
+  /* Fit the board, move explanation and return button on a landscape phone. */
+  body:not(.fischer) .stage-panel:has(.mode-variation:not([hidden])) .player-bar,
+  body:not(.fischer) .mode-variation :is(.branch-tag, #btn-branch-back) {
+    display: none;
+  }
+
+  body:not(.fischer) .stage-panel:has(.mode-variation:not([hidden])) .board-shell {
+    width: clamp(118px, 100dvh - 183px, 380px);
+  }
+
+  body:not(.fischer) .mode-variation {
+    padding: 4px 6px;
+    margin-top: 4px;
+  }
+
+  body:not(.fischer) .mode-variation .branch-header {
+    flex-wrap: nowrap;
+    min-height: 36px;
+  }
+
+  body:not(.fischer) .mode-variation .branch-actions {
+    flex: none;
+  }
+
+  body:not(.fischer) .mode-variation .branch-moves {
+    margin-top: 2px;
   }
 
   .player-bar {

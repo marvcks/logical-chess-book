@@ -61,6 +61,7 @@ window.initChessBookReader = function (requestedGameId) {
     mainPly: 0,
     varId: null,
     varStep: 0,
+    variationSource: null,
     freeOriginLabel: "",
     freeOriginFen: null,
     freeSteps: [],
@@ -228,7 +229,10 @@ window.initChessBookReader = function (requestedGameId) {
     if (state.mode === "variation") {
       const v = game.variations[state.varId];
       const st = v.steps[state.varStep];
-      return { fen: st.fen, lastMove: [st.from, st.to], bookShapes: [], turn: st.turn, check: st.check };
+      const bookShapes = bookId === "logical-chess"
+        ? [{ orig: st.from, dest: st.to, brush: "blue" }, ...(st.shapes || [])]
+        : [];
+      return { fen: st.fen, lastMove: [st.from, st.to], bookShapes, turn: st.turn, check: st.check };
     }
     if (state.freeIndex < 0) {
       const pos = posFromFen(state.freeOriginFen);
@@ -454,6 +458,8 @@ window.initChessBookReader = function (requestedGameId) {
   // ==================== Navigation ====================
   function goToMainPly(ply, opts = {}) {
     const clamped = Math.max(0, Math.min(game.moves.length, ply));
+    if (!opts.autoplay) stopAutoPlay();
+    state.variationSource = null;
     const prevPly = state.mainPly;
     state.mode = "main";
     state.mainPly = clamped;
@@ -469,17 +475,33 @@ window.initChessBookReader = function (requestedGameId) {
     syncUI({ scrollBook: opts.scroll !== false });
   }
 
-  function goToVariation(varId, stepIdx = 0) {
+  function returnToText() {
+    const source = state.mode === "variation" && state.variationSource;
+    goToMainPly(state.mainPly, { scroll: !source });
+    if (source) {
+      source.focus({ preventScroll: true });
+      const rect = source.getBoundingClientRect();
+      if (rect.top < 70 || rect.bottom > innerHeight) {
+        source.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+  }
+
+  function goToVariation(varId, stepIdx = 0, source = null) {
     stopAutoPlay();
     const v = game.variations[varId];
     if (!v || !v.steps.length) return;
     state.mode = "variation";
     state.mainPly = v.anchorPly;
     state.varId = varId;
+    state.variationSource = source;
     state.varStep = Math.max(0, Math.min(v.steps.length - 1, stepIdx));
     const st = v.steps[state.varStep];
     playMoveSound(st.check ? "check" : st.san.includes("x") ? "capture" : "move");
     syncUI({ scrollBook: false });
+    if (source && el.bookContent.getBoundingClientRect().left < el.board.getBoundingClientRect().right) {
+      document.querySelector(".stage-panel").scrollIntoView({ block: "start", behavior: "smooth" });
+    }
   }
 
   function stepBackward() {
@@ -489,7 +511,7 @@ window.initChessBookReader = function (requestedGameId) {
         state.varStep--;
         syncUI({ scrollBook: false });
       } else {
-        goToMainPly(state.mainPly, { scroll: false });
+        returnToText();
       }
       return;
     }
@@ -537,13 +559,29 @@ window.initChessBookReader = function (requestedGameId) {
       stopAutoPlay();
       return;
     }
+    if (state.mode === "variation") {
+      const v = game.variations[state.varId];
+      if (state.varStep === v.steps.length - 1) {
+        goToVariation(state.varId, 0, state.variationSource);
+      }
+      if (v.steps.length === 1) return;
+      el.btnPlay.textContent = "⏸";
+      el.btnPlay.title = "暂停演示 (Space)";
+      el.btnPlay.classList.add("playing");
+      state.autoPlayTimer = setInterval(() => {
+        stepForward();
+        if (state.varStep === v.steps.length - 1) stopAutoPlay();
+      }, 1900);
+      return;
+    }
     if (state.mode !== "main") goToMainPly(state.mainPly, { scroll: true, silent: true });
     if (state.mainPly >= game.moves.length) goToMainPly(0, { scroll: true, silent: true });
     el.btnPlay.textContent = "⏸";
+    el.btnPlay.title = "暂停播放 (Space)";
     el.btnPlay.classList.add("playing");
     state.autoPlayTimer = setInterval(() => {
       if (state.mainPly >= game.moves.length) stopAutoPlay();
-      else goToMainPly(state.mainPly + 1);
+      else goToMainPly(state.mainPly + 1, { autoplay: true });
     }, 1150);
   }
 
@@ -553,6 +591,7 @@ window.initChessBookReader = function (requestedGameId) {
       state.autoPlayTimer = null;
     }
     el.btnPlay.textContent = "▶";
+    el.btnPlay.title = state.mode === "variation" ? "播放变例 (Space)" : "自动播放 (Space)";
     el.btnPlay.classList.remove("playing");
   }
 
@@ -588,6 +627,7 @@ window.initChessBookReader = function (requestedGameId) {
     if (
       state.engineEnabled &&
       state.showEngineArrow &&
+      !(state.mode === "variation" && state.showBookArrows && info.bookShapes.length) &&
       state.currentEval &&
       state.currentEval.lines &&
       state.currentEval.lines.length &&
@@ -624,7 +664,25 @@ window.initChessBookReader = function (requestedGameId) {
     el.bottomMaterial.innerHTML = `${botCap}${botAdv > 0 ? `<span class="material-adv">+${botAdv}</span>` : ""}`;
   }
 
+  function describeMove(st) {
+    if (st.note) return st.note;
+    const color = st.side === "white" ? "白" : "黑";
+    const pieces = { K: "王", Q: "后", R: "车", B: "象", N: "马" };
+    const suffix = st.checkmate ? "，将杀" : st.check ? "，将军" : "";
+    if (st.san.startsWith("O-O")) {
+      return color + (st.san.startsWith("O-O-O") ? "方长易位" : "方短易位") + suffix;
+    }
+    const piece = pieces[st.san[0]] || "兵";
+    const promotion = st.san.includes("=") ? "，升变为" + pieces[st.san.split("=")[1][0]] : "";
+    const capture = st.san.includes("x") ? "，吃子" : "";
+    return color + piece + "从 " + st.from + " 走到 " + st.to + capture + promotion + suffix;
+  }
+
   function renderBranchBanner() {
+    const inVariation = state.mode === "variation";
+    el.btnPlay.disabled = inVariation && game.variations[state.varId].steps.length === 1;
+    el.btnPlay.title = inVariation ? "播放变例 (Space)" : "自动播放 (Space)";
+    if (state.autoPlayTimer) el.btnPlay.title = "暂停播放 (Space)";
     if (state.mode === "main") {
       el.branchBanner.hidden = true;
       return;
@@ -636,7 +694,7 @@ window.initChessBookReader = function (requestedGameId) {
       const v = game.variations[state.varId];
       el.branchBanner.className = "branch-banner mode-variation";
       el.branchTag.textContent = "书本变例";
-      el.branchDesc.textContent = v.label;
+      el.branchDesc.textContent = bookId === "logical-chess" ? describeMove(v.steps[state.varStep]) : v.label;
       el.branchDesc.title = v.label;
 
       v.steps.forEach((st, idx) => {
@@ -645,6 +703,7 @@ window.initChessBookReader = function (requestedGameId) {
         const num = st.side === "white" ? `${st.moveNumber}.` : idx === 0 ? `${st.moveNumber}...` : "";
         btn.textContent = `${num}${st.san}`;
         btn.onclick = () => {
+          stopAutoPlay();
           state.varStep = idx;
           syncUI({ scrollBook: false });
         };
@@ -969,7 +1028,14 @@ window.initChessBookReader = function (requestedGameId) {
       </svg>
     `;
 
-    el.chartPlyLabel.textContent = `${state.mainPly} / ${total}`;
+    if (state.mode === "variation") {
+      const v = game.variations[state.varId];
+      const start = v.demoStart || 0;
+      el.chartPlyLabel.textContent = state.varStep < start ? "起始局面"
+        : `变例 ${state.varStep + 1 - start} / ${v.steps.length - start}`;
+    } else {
+      el.chartPlyLabel.textContent = `${state.mainPly} / ${total}`;
+    }
 
     el.evalChartWrap.onclick = (evt) => {
       const rect = el.evalChartWrap.getBoundingClientRect();
@@ -1006,6 +1072,19 @@ window.initChessBookReader = function (requestedGameId) {
       if (kind === "var") {
         const [vid, stepStr] = payload.split(":");
         const stepIdx = Number(stepStr || 0);
+        const v = game.variations[vid];
+        if (v.demoStart === stepIdx) {
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "inline-demo";
+          play.textContent = "▶ 连看 " + (v.steps.length - stepIdx) + " 步";
+          play.onclick = (e) => {
+            e.stopPropagation();
+            goToVariation(vid, stepIdx - 1, play);
+            toggleAutoPlay();
+          };
+          p.appendChild(play);
+        }
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "inline-var";
@@ -1015,7 +1094,7 @@ window.initChessBookReader = function (requestedGameId) {
         btn.title = "点击在棋盘上演练此书本变例";
         btn.onclick = (e) => {
           e.stopPropagation();
-          goToVariation(vid, stepIdx);
+          goToVariation(vid, stepIdx, btn);
         };
         p.appendChild(btn);
       } else if (kind === "ply") {
@@ -1458,7 +1537,7 @@ window.initChessBookReader = function (requestedGameId) {
   };
 
   el.btnBranchBack.onclick = stepBackward;
-  el.btnReturnMain.onclick = () => goToMainPly(state.mainPly, { scroll: true });
+  el.btnReturnMain.onclick = returnToText;
 
   // Preferences Popover
   el.btnPrefs.onclick = (e) => {
@@ -1575,7 +1654,7 @@ window.initChessBookReader = function (requestedGameId) {
       } else if (el.tocDrawer.classList.contains("open")) {
         closeToc();
       } else if (state.mode !== "main") {
-        goToMainPly(state.mainPly, { scroll: true });
+        returnToText();
       }
     }
   });
@@ -1588,7 +1667,14 @@ window.initChessBookReader = function (requestedGameId) {
   buildBookContent();
   buildPgnGrid();
   buildTocDrawer();
+  const requestedPly = Number(params.get("ply"));
+  if (Number.isInteger(requestedPly) && requestedPly > 0 && requestedPly <= game.moves.length) {
+    state.mainPly = requestedPly;
+  }
   syncUI({ scrollBook: false });
+  if (state.mainPly) {
+    el.bookContent.querySelector(".move-card.active")?.scrollIntoView({ block: "center" });
+  }
   window.ChessReadingStats?.startGame(game.id, bookId);
   checkLocalEngine();
 };

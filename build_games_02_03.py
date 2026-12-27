@@ -129,6 +129,7 @@ def build_game02():
     add_var("v_12_g3", 22, ["a4", "g3"], "黑方威胁：12...g3 挤压白王")
     add_var("v_13_Be3", 24, ["Be3"], "13.Be3（出子并对抗 b6 强象）")
     add_var("v_14_Nxg4", 26, ["Nxg4", "Bxg4", "Qc2", "Bf3", "g3", "Qh4"], "14.Nxg4 Bxg4 15.Qc2 Bf3 16.g3 Qh4（利用牵制杀向 h1）")
+    add_var("v_14_Nxg4_threat", 26, ["Nxg4", "Bxg4", "Qc2", "Bf3", "a3", "Rxg2+", "Kh1", "Qh4#"], "演示补着 16.a3 16...Rxg2+ 17.Kh1 Qh4#")
     add_var("v_15_Bxb6_mate", 28, ["Bxb6", "axb6", "Kxh2", "Qh4+", "Kg1", "Rxg2+", "Kxg2", "Bh3+", "Kg1", "Qg5+", "Kh2", "Qg2#"], "15.Bxb6 axb6 16.Kxh2 Qh4+ 17.Kg1 Rxg2+ 18.Kxg2 Bh3+ 19.Kg1 Qg5+ 20.Kh2 Qg2#")
     add_var("v_15_Bxb6_disc", 28, ["Bxb6", "axb6", "Kxh2", "Qh4+", "Kg1", "Rxg2+", "Kxg2", "Bh3+", "Kh2", "Bxf1+", "Kg1", "Bxe2"], "15.Bxb6 ... 19.Kh2 Bxf1+ 20.Kg1 Bxe2（闪将毁灭性得子）")
     add_var("v_17_g3_mate", 32, ["g3", "Rh8", "f3", "Bxe3+", "Qxe3", "Qxg3+"], "17.g3 Rh8 18.f3 Bxe3+ 19.Qxe3 Qxg3+（白王无解，紧接杀棋）")
@@ -413,7 +414,7 @@ def build_game02():
             ],
             "blocks": [
                 {"type": "p", "text": "除了吃兵之外，还通过威胁象赢得时间。白方能如何挽救局势呢？"},
-                {"type": "p", "text": "如果尝试 {{var:v_14_Nxg4:0|14.Nxg4}} {{var:v_14_Nxg4:1|Bxg4}}（攻击后）{{var:v_14_Nxg4:2|15.Qc2}} {{var:v_14_Nxg4:3|Bf3}}（威胁 16...Rxg2+ 17.Kh1 Qh4#）{{var:v_14_Nxg4:4|16.g3}} {{var:v_14_Nxg4:5|Qh4!}}，将在 h1 将杀。黑方巧妙地利用了白方被牵制的兵的无奈。"},
+                {"type": "p", "text": "如果尝试 {{var:v_14_Nxg4:0|14.Nxg4}} {{var:v_14_Nxg4:1|Bxg4}}（攻击后）{{var:v_14_Nxg4:2|15.Qc2}} {{var:v_14_Nxg4:3|Bf3}}（威胁【演示补着 {{var:v_14_Nxg4_threat:4|16.a3}}】{{var:v_14_Nxg4_threat:5|16...Rxg2+}} {{var:v_14_Nxg4_threat:6|17.Kh1}} {{var:v_14_Nxg4_threat:7|Qh4#}}）{{var:v_14_Nxg4:4|16.g3}} {{var:v_14_Nxg4:5|Qh4!}}，将在 h1 将杀。黑方巧妙地利用了白方被牵制的兵的无奈。"},
             ],
         },
         27: {
@@ -547,6 +548,7 @@ def build_game03():
     add_var("v_14_Re8", 27, ["Re8", "Qh7+", "Kf8", "Ne4"], "14...Re8 15.Qh7+ Kf8 16.Ne4（不走 g6，虽被动但略好）")
     add_var("v_15_Nxf7_K", 28, ["Nxf7", "Kxf7", "Qxg6+"], "15.Nxf7 Kxf7 16.Qxg6+（弃马吃两兵的想法）")
     add_var("v_15_Nxf7_R", 28, ["Nxf7", "Rxf7", "Qxg6+", "Rg7", "Qxh6", "Nxd4"], "15.Nxf7 Rxf7 16.Qxg6+ Rg7 17.Qxh6 Nxd4!（黑方反客为主，威胁 Ne2+ 与 Rxg2+）")
+    add_var("v_15_Nxf7_R_threat", 28, ["Nxf7", "Rxf7", "Qxg6+", "Rg7", "Qxh6", "Nxd4", "a3", "Ne2+", "Kh1", "Bxg2#"], "演示补着 18.a3 18...Ne2+ 19.Kh1 Bxg2#")
     add_var("v_16_Kh8", 31, ["Kh8", "Qh7#"], "16...Kh8 17.Qh7#（立即将杀）")
     add_var("v_17_Bxh6", 32, ["Bxh6"], "17.Bxh6（另一种强攻选择）")
     add_var("v_17_Qxe6", 32, ["Qxe6+"], "17.Qxe6+（追击黑王的另一种选择）")
@@ -832,7 +834,7 @@ def build_game03():
             "blocks": [
                 {"type": "p", "text": "通过 {{var:v_14_Re8:0|14...Re8}} 想给王制造逃跑空间看起来不是很好（{{var:v_14_Re8:1|15.Qh7+}} {{var:v_14_Re8:2|Kf8}} {{var:v_14_Re8:3|16.Ne4}} 白方进攻很危险），但这仍比实战更好。走 {{sq:g6|g6}} 虽然阻止了后的靠近，却让黑方背负了一个致命的永久弱点。"},
                 {"type": "p", "text": "这个局面下，看看白方如何推理出他的决定性一击：关键点一定是黑方的 {{sq:g6|g 兵}}，它由 {{sq:f7|f 兵}}保护。假如通过弃马毁掉 f 兵呢？{{var:v_15_Nxf7_K:0|15.Nxf7}} {{var:v_15_Nxf7_K:1|Kxf7}} {{var:v_15_Nxf7_K:2|16.Qxg6+}}，白方看似胜券在握。"},
-                {"type": "p", "text": "但在实施之前，白方发现了其中的陷阱：若黑方用车吃回 {{var:v_15_Nxf7_R:1|15...Rxf7}} {{var:v_15_Nxf7_R:2|16.Qxg6+}} {{var:v_15_Nxf7_R:3|Rg7}} {{var:v_15_Nxf7_R:4|17.Qxh6}} {{var:v_15_Nxf7_R:5|Nxd4!}}，黑方突然成为进攻者，威胁 18...Ne2+ 19.Kh1 Bxg2# 以及 18...Rxg2+！"},
+                {"type": "p", "text": "但在实施之前，白方发现了其中的陷阱：若黑方用车吃回 {{var:v_15_Nxf7_R:1|15...Rxf7}} {{var:v_15_Nxf7_R:2|16.Qxg6+}} {{var:v_15_Nxf7_R:3|Rg7}} {{var:v_15_Nxf7_R:4|17.Qxh6}} {{var:v_15_Nxf7_R:5|Nxd4!}}，黑方突然成为进攻者，威胁【演示补着 {{var:v_15_Nxf7_R_threat:6|18.a3}}】{{var:v_15_Nxf7_R_threat:7|18...Ne2+}} {{var:v_15_Nxf7_R_threat:8|19.Kh1}} {{var:v_15_Nxf7_R_threat:9|Bxg2#}} 以及 18...Rxg2+！"},
                 {"type": "p", "text": "有没有办法在不惊动黑车的情况下消除 f 兵？注意：f 兵同时保护着 g 兵和 {{sq:e6|e 兵}}，它正在为两个主人服务，显然是**过度劳累**了！我必须通过引诱让它离开重要岗位——因此："},
             ],
         },

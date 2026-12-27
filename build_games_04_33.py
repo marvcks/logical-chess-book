@@ -291,9 +291,24 @@ def branch_links(game, report=None):
         game["variations"][vid] = dict(variation, id=vid, anchorPly=base)
         for j in range(len(seq)):
             links[paths[base, seq[: j + 1]]] = f"{vid}:{j}"
+    # One prefix can introduce several lines in the same paragraph. Work
+    # backwards so Play follows the continuation printed after this occurrence.
+    path_by_index = list(paths)
     for move in moves:
         for block in move["blocks"]:
-            block["text"] = re.sub(r"@(\d+)", lambda m: links[int(m[1])], block["text"])
+            text = block["text"]
+            following = None
+            for hit in reversed(list(re.finditer(r"(?<=\{\{var:)@(\d+)", text))):
+                index = int(hit[1])
+                base, seq = path_by_index[index]
+                link = links[index]
+                if following:
+                    next_base, next_seq, next_link = following
+                    if base == next_base and next_seq[:-1] == seq:
+                        link = next_link.split(":")[0] + ":" + str(len(seq) - 1)
+                text = text[:hit.start()] + link + text[hit.end():]
+                following = base, seq, link
+            block["text"] = text
 
 
 # ECO from the last matching position in lichess-org/chess-openings.
@@ -485,34 +500,86 @@ NOTES = {
 # Explicitly identify illustrative replies where the author describes a threat
 # without supplying the intervening move. Never insert these in the mainline.
 EXAMPLES = {
-    (8, 39): ("21.Nf6+", "20...a6"),
-    (11, 30): ("17...Ne2+", "17.a4"),
-    (12, 32): ("17...f4", "17.a3"),
-    (14, 23): ("13.Nxe7+", "12...a6"),
-    (16, 17): ("10.d5", "9...O-O"),
-    (16, 37): ("20.Nxf6", "19...a6"),
-    (17, 40): ("23. Rc8", "22...h6"),
-    (6, 5): ("4. Bxc6", "3...a6"),
-    (6, 9): ("6.Bxc6 dxc6", "5...Bc5"),
-    (7, 9): ("6.Bxf6", "5...h6"),
-    (9, 11): ("7.Bxc6", "6...O-O"),
-    (10, 14): ("8...cxd4", "8.O-O"),
-    (10, 25): ("14.Bxh7+", "13...c4"),
-    (10, 33): ("18.Qh8#", "17...c4"),
-    (11, 26): ("14...Nxf3+", "14.Bb2"),
-    (12, 30): ("16...Nxe3", "16.Qc2"),
-    (13, 29): ("16.Bxg6", "15...c5"),
-    (14, 27): ("15.Qe4。", "14...c5"),
-    (14, 35): ("19.Bxh7+", "18...Qxd4"),
-    (15, 59): ("31.Nxc8", "30...b6"),
-    (16, 43): ("23.Qe8+", "22...h6"),
-    (18, 53): ("28.Qh7+", "27...h5"),
-    (18, 57): ("30.Qh8+", "29...h5"),
-    (22, 27): ("15.Nxd7", "14...b4"),
-    (24, 31): ("17.Rxd5", "16...a6"),
-    (29, 56): ("29...Qc4+", "29.a4"),
-    (33, 41): ("22.Nxf6+", "21...h6"),
-    (33, 69): ("36. Bxf6+", "35...a5"),
+    (4, 27): [("16.Rf3", "15...a6"), ("17.Rg3", "16...b5")],
+    (6, 5): [("4. Bxc6", "3...a6")],
+    (6, 9): [("6.Bxc6 dxc6", "5...Bc5")],
+    (7, 9): [("6.Bxf6", "5...h6")],
+    (8, 26): [("15.Bxf6", "14...a6")],
+    (8, 39): [("21.Nf6+", "20...a6")],
+    (9, 5): [("4.Bxc6", "3...a6")],
+    (9, 11): [("7.Bxc6", "6...O-O")],
+    (9, 22): [("12...exd4", "12.a3")],
+    (9, 58): [("31.Nh6+", "30...a5")],
+    (10, 14): [("8...cxd4", "8.O-O")],
+    (10, 25): [("14.Bxh7+", "13...c4")],
+    (10, 33): [("18.Qh8#", "17...c4")],
+    (11, 6): [("4...cxd4", "4.a3")],
+    (11, 26): [("14...Nxf3+", "14.Bb2")],
+    (11, 30): [("17...Ne2+", "17.a4")],
+    (12, 30): [("16...Nxe3", "16.Qc2"), ("17...Ng4", "17.a3"), ("18...Qh2#", "18.b3")],
+    (12, 31): [("18...Ng4", "18.a3"), ("19...Qh2#", "19.b3")],
+    (12, 32): [("17...f4", "17.a3")],
+    (13, 21): [("12.Bxf6", "11...a6")],
+    (13, 27): [("15.Rxe7", "14...a6")],
+    (13, 29): [("16.Bxg6", "15...c5")],
+    (14, 23): [("13.Nxe7+", "12...a6")],
+    (14, 27): [("15.Qe4。", "14...c5"), ("16.Bxf6 Qxf6", "15...a6"), ("15.Qe4 g6", "14...c5")],
+    (14, 35): [("19.Bxh7+", "18...Qxd4")],
+    (15, 59): [("31.Nxc8", "30...b6")],
+    (16, 17): [("10.d5", "9...O-O")],
+    (16, 29): [("16.Nxf6", "15...a6")],
+    (16, 37): [("20.Nxf6", "19...a6")],
+    (16, 43): [("23.Qe8+", "22...h6")],
+    (17, 7): [("5.cxd5", "4...a6")],
+    (17, 35): [("19.Qb7", "18...h6")],
+    (17, 40): [("23. Rc8", "22...h6")],
+    (17, 42): [("22...Nxe5", "22.Rc3")],
+    (17, 56): [("29. Ne7", "28...h5")],
+    (18, 7): [("5.cxd5", "4...a6")],
+    (18, 16): [("9...dxc4", "9.h3")],
+    (18, 52): [("30.Qh7+", "29...h5")],
+    (18, 53): [("28.Qh7+", "27...h5")],
+    (18, 57): [("30.Qh8+", "29...h5")],
+    (20, 50): [("27.a4", "26...h6"), ("28.b5", "27...g6")],
+    (21, 46): [("25.fxe5+", "24...a6")],
+    (22, 7): [("5.Bxf6", "4...a6")],
+    (22, 25): [("14.Nxc4", "13...h6")],
+    (22, 27): [("15.Nxd7", "14...b4")],
+    (22, 28): [("18.Rg3+", "17...a5")],
+    (23, 31): [("17.Nc3", "16...h6")],
+    (23, 51): [("27.Rc1+", "26...a6")],
+    (24, 22): [("14.Rb5", "13...h6")],
+    (24, 31): [("17.Rxd5", "16...a6")],
+    (25, 59): [("31.Qg3", "30...a5")],
+    (25, 61): [("32.Bxg6", "31...a5")],
+    (25, 69): [("36.hxg6+", "35...a5")],
+    (25, 75): [("39.hxg6+", "38...a5")],
+    (25, 77): [("40.g5", "39...a5"), ("41.hxg6+ fxg6", "40...b4")],
+    (25, 78): [("40...g5", "40.a3")],
+    (26, 26): [("14...Qxf2+", "14.a3")],
+    (26, 29): [("16.Bxe4", "15...a6")],
+    (26, 59): [("31.Kf6", "30...Rh8")],
+    (26, 82): [("42.Kf6+", "41...d4")],
+    (27, 35): [("19.Nxb7", "18...h6")],
+    (27, 70): [("37.Rxd6", "36...g5")],
+    (27, 71): [("37.Rxd6", "36...g5")],
+    (28, 17): [("10.Nxc7+", "9...a6")],
+    (28, 36): [("20.Re8+", "19...g6")],
+    (29, 14): [("8...Nxc3", "8.a3")],
+    (29, 16): [("9...Nxc3", "9.a3")],
+    (29, 45): [("24.Qe4", "23...a6"), ("25.Qh7+", "24...b6")],
+    (29, 56): [("29...Qc4+", "29.a4")],
+    (29, 64): [("33...Rf5", "33.h3")],
+    (30, 37): [("20.Bxf6", "19...a6")],
+    (31, 55): [("29.Qxc3", "28...a6")],
+    (32, 66): [("34...Re1+", "34.h3")],
+    (32, 110): [("56...f4+", "56.Bc8")],
+    (32, 112): [("57...Rc2+", "57.Bc8")],
+    (33, 41): [("22.Nxf6+", "21...h6")],
+    (33, 43): [("23.Bxf7+", "22...h6")],
+    (33, 63): [("33.hxg7+", "32...a5")],
+    (33, 65): [("34.hxg7+", "33...a5")],
+    (33, 69): [("36. Bxf6+", "35...a5")],
 }
 
 # These short continuations are editorial aids, separate from the recorded game.
@@ -585,15 +652,55 @@ def add_shapes(n, moves, focus):
                     )
 
 
+def queen_recapture_demo(game):
+    """Keep the queen line separate from 3...cxd5 in the next annotation."""
+    move = game["moves"][2]
+    move["shapes"] = [{"orig": "c4", "dest": "d5", "brush": "red"}]
+    vid = "queen_recapture"
+    line = make_variation(move["fen"], ["c6", "cxd5", "Qxd5", "Nc3", "Qa5", "e4"], "用后吃回会怎样？")
+    game["variations"][vid] = dict(line, id=vid, anchorPly=3, demoStart=1)
+    steps = line["steps"]
+    notes = [
+        "黑兵从 c7 走到 c6，保护 d5 兵。",
+        "白兵从 c4 斜走到 d5，吃掉黑兵。",
+        "黑后从 d8 走到 d5，吃回白兵。",
+        "白马从 b1 跳到 c3，同时攻击 d5 的黑后。",
+        "黑后退到 a5，躲开白马的攻击。",
+        "白兵从 e2 走到 e4，和 d4 兵并肩占住中心。",
+    ]
+    for step, note in zip(steps, notes, strict=True):
+        step["note"] = note
+    steps[0]["shapes"] = [{"orig": "c4", "dest": "d5", "brush": "red"}]
+    steps[3]["shapes"] = [{"orig": "c3", "dest": "d5", "brush": "red"}]
+    steps[5]["shapes"] = [{"orig": sq, "brush": "green"} for sq in ("d4", "e4")]
+
+    def link(i, label):
+        return inline("var", f"{vid}:{i}", label)
+
+    block = next(b for b in move["blocks"] if "3.cxd5 Qxd5 4.Nc3" in b["text"])
+    tail = block["text"].partition("弃兵是因为")[2]
+    setup = ("实战走了 " if game["gameNumber"] == 19 else "举例来说，假设黑方走 ") + link(0, "2...c6")
+    demo = " ".join(link(i, san) for i, san in enumerate("3.cxd5 Qxd5 4.Nc3 Qa5 5.e4".split(), 1))
+    lead = {
+        16: "白方想用一个侧翼兵引走黑方的中心兵。如果黑方不吃呢？",
+        18: "弃兵还藏着另一个打算。",
+        19: "这是一次攻击，也是一步弃兵。",
+    }[game["gameNumber"]]
+    block["text"] = (
+        lead + "白方的 c 兵正攻击 d5 兵。" + setup + "。如果白方吃掉 d5 兵，黑方用后吃回，会怎样？ "
+        + demo + "。白马一出动就攻击黑后，白方因此抢到了先手。趁黑后退开，白方把 e 兵也推到中心，和 d 兵并肩站在一起。"
+    )
+    if tail:
+        block["text"] += "说它是弃兵，是因为" + tail
+
+
 def prepare(n, report=None):
     game = load_source(n)
     eco, intro, focus, lesson = NOTES[n]
     game["eco"] = eco
     game["intro"] = [{"type": "p", "text": coords(intro)}]
     for m in game["moves"]:
-        example = EXAMPLES.get((n, m["ply"]))
-        if example:
-            target, reply = example
+        for target, reply in EXAMPLES.get((n, m["ply"]), []):
             for block in m["blocks"]:
                 if target in block["text"]:
                     block["text"] = block["text"].replace(target, f"【演示补着 {reply}】{target}", 1)
@@ -606,10 +713,30 @@ def prepare(n, report=None):
     if n == 22:
         b = game["moves"][-1]["blocks"][1]
         b["text"] = b["text"].replace("26.Qxd7之后再", "26.Qxd7，若黑方继续推兵【演示补着 26...c2】，则")
+    if n == 25:
+        b = game["moves"][76]["blocks"][0]
+        b["text"] = b["text"].replace(
+            "黑王被杀。",
+            "，黑王虽能应将，仍躲不过将杀。**接着演示**　如果43...Kg8，白方走44.Qh7#。"
+            "如果43...Qh6挡将，白方走44.Qxh6+ Kg8 45.Qg7#。",
+        ).replace("Qh3+ ，", "Qh3+，")
+    if n == 28:
+        # Re-enter the Kc7 line after its parenthesis. The d6 knight is pinned,
+        # so the only legal knight to c8 is the one on a7.
+        b = game["moves"][73]["blocks"][0]
+        b["text"] = b["text"].replace("白方则可以通过38. Re1", "白方则可以在37...Kc7之后走38.Re1")
+        b = game["moves"][75]["blocks"][0]
+        b["text"] = b["text"].replace("39...Nac8", "39...Nc8")
+    if n == 31:
+        # From a3 the knight attacks the e1 rook via c2.
+        b = game["moves"][48]["blocks"][0]
+        b["text"] = b["text"].replace("26...Ne2", "26...Nc2")
     if n in FINISHES:
         game["moves"][-1]["blocks"].append({"type": "p", "text": "**终局演练**　" + FINISHES[n]})
     add_shapes(n, game["moves"], focus)
     branch_links(game, report)
+    if n in (16, 18, 19):
+        queen_recapture_demo(game)
     game["moves"][focus - 1]["blocks"].append({"type": "principle", "text": lesson})
     return game
 
