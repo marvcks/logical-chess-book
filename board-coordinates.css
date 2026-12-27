@@ -33,15 +33,19 @@ body[data-board-theme="sage"] .cg-wrap coords.squares .coord-light {
   color: #395938;
 }
 
+.hide-board-coordinates .cg-wrap coords.squares {
+  display: none;
+}
+
 /* Leave the upper corner clear without changing the drag target. */
-.cg-wrap cg-board piece {
+body:not(.hide-board-coordinates) .cg-wrap cg-board piece {
   background-size: 86%;
   background-position: 50% 100%;
   background-repeat: no-repeat;
 }
 
 @container (max-width: 275px) {
-  .cg-wrap cg-board piece {
+  body:not(.hide-board-coordinates) .cg-wrap cg-board piece {
     background-size: 79%;
   }
 
