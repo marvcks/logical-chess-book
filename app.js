@@ -1181,14 +1181,13 @@ window.initChessBookReader = function (requestedGameId) {
           const p = renderRichParagraph(blk.text);
           if (blk.source) {
             p.classList.add("note-" + blk.source);
-            const key = blk.source + (blk.page || "");
-            if (prevSource !== key && (blk.source === "fischer" || blk.source === "study")) {
+            if (blk.source === "study" && prevSource !== "study") {
               const credit = document.createElement("span");
               credit.className = "note-credit";
-              credit.textContent = blk.source === "study" ? "本站解题" : "菲舍尔评注 · " + blk.page + " 页";
+              credit.textContent = "本站解题";
               p.prepend(credit);
             }
-            prevSource = key;
+            prevSource = blk.source;
           }
           body.appendChild(p);
         } else if (blk.type === "principle") {
