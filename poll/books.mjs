@@ -1,0 +1,23 @@
+// ID 参与历史计票，不要复用。确定排期后可将对应书目标记为 archived: true。
+export const books = [
+  { id: "system", title: "我的体系", author: "尼姆佐维奇", original: "My System",
+    topic: "从封锁、开放线到预防性思维，读懂局面的关键。", color: "#244e41", piece: "♞" },
+  { id: "reassess", title: "如何解读你的棋局：国际象棋基础", author: "杰里米·西尔曼", original: "How to Reassess Your Chess",
+    topic: "找出双方的优劣势，为下一步制订计划。", color: "#98392c", piece: "♝" },
+  { id: "silman", title: "从入门到大师：国际象棋残局大全", author: "杰里米·西尔曼", original: "Silman’s Complete Endgame Course",
+    topic: "按棋力分级，从基础杀法练到复杂残局。", color: "#304c6a", piece: "♔" },
+  { id: "woodpecker", title: "啄木鸟训练法", author: "Axel Smith、Hans Tikkanen", original: "The Woodpecker Method",
+    topic: "反复练习同一组战术题，更快发现组合机会。", color: "#88572a", piece: "♜" },
+  { id: "woodpecker-2", title: "啄木鸟训练法 2：局面型弈法", author: "Axel Smith", original: "The Woodpecker Method 2: Positional Play",
+    topic: "通过 1000 道局面题，练习在没有强制着法时做选择。", color: "#4f6241", piece: "♛" },
+  { id: "middlegames", title: "中局制胜：兵形结构指南", author: "伊万·索科洛夫", original: "Winning Chess Middlegames",
+    topic: "从孤兵、悬兵和叠兵看中局该往哪里进攻。", color: "#285967", piece: "♟" },
+  { id: "dvoretsky", title: "残局教科书", author: "马克·特沃列茨基", original: "Dvoretsky’s Endgame Manual",
+    topic: "在关键残局中训练精确计算，辨别胜和界限。", color: "#643f56", piece: "♚" },
+  { id: "positional", title: "国际象棋局面型弈法", author: "雷云宝",
+    topic: "结合卡尔波夫的实战，学习如何改善子力位置。", color: "#3b5350", piece: "♗" },
+  { id: "fischer-games", title: "菲舍尔妙局精萃", author: "林峰、朱卫庆",
+    topic: "复盘菲舍尔的经典对局，看他怎样把优势转化为胜势。", color: "#83402f", piece: "♘" },
+  { id: "combinations", title: "马头书：国际象棋战术组合", author: "马克西姆·布洛赫", original: "The Art of Combination in Chess",
+    topic: "按主题拆解战术组合，练习引离、串击和双重打击。", color: "#364160", piece: "♞" },
+];

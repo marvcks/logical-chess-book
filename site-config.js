@@ -6,6 +6,7 @@ window.CHESS_SITE_CONFIG = {
   siteName: "拆棋书房",
   siteTagline: "互动国际象棋书库",
   githubRepo: "marvcks/logical-chess-book",
+  pollUrl: "https://chess-book-votes.marvcks.workers.dev",
   // GoatCounter 的公开站点名（不含 .goatcounter.com）。留空时不发统计请求。
   goatCounterCode: "marvcks",
   bilibiliUrl: "https://space.bilibili.com/1518154530",

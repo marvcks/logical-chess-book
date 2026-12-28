@@ -486,3 +486,22 @@
     height: 158px;
   }
 }
+
+.weekly-poll {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 8px 14px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+.weekly-poll span {
+  border-left: 1px solid var(--accent-border);
+  padding-left: 9px;
+}
+.weekly-poll:hover { border-color: var(--accent); }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 128" fill="none">
+  <defs>
+    <pattern id="squares" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path fill="#e5ddce" d="M0 0h13v13H0zm13 13h13v13H13z"/>
+    </pattern>
+    <g id="book" stroke-linejoin="round">
+      <path fill="currentColor" d="M9 0h112v4c-3 4-3 10 0 14v4H9C-3 22-3 0 9 0Z"/>
+      <path fill="#fffbef" d="M20 3h98q-3 8 0 16H20c-10 0-10-16 0-16"/>
+      <path stroke="#d3b995" d="M19 7h96m-68 4h68m-96 4h96"/>
+      <path stroke="#fff0c8" opacity=".7" d="M7 3q-7 8 0 16"/>
+    </g>
+  </defs>
+  <path fill="url(#squares)" d="M26 26h156v78H26z"/>
+  <ellipse cx="107" cy="116" rx="84" ry="6" fill="#352013" opacity=".11"/>
+  <use href="#book" color="#214f40" transform="translate(174 94) scale(-1.17 1)"/>
+  <use href="#book" color="#9e3928" transform="translate(49 72)"/>
+  <path fill="#b33828" d="M133 82h13v22l-6.5-5-6.5 5z"/>
+  <g fill="#292c28" stroke="#292c28" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="3" d="M91 61c-1-14 18-16 13-33l-14 12-6 6-9-5 7-19 8-6-1-10 10 6c20-1 32 15 31 49z"/>
+    <path stroke="#f5f1e8" stroke-width="2" d="M102 16q21 4 22 39M84 37l-3 3m9-16 2-1m0 19 11-12"/>
+    <path d="M87 61h46l2 4H85zm-2 6h50l3 4H82z"/>
+  </g>
+  <path fill="#ae3525" d="M151 10q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M57 39q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
+</svg>

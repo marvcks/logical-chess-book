@@ -1,0 +1,12 @@
+{
+  "name": "chess-book-votes",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "POLL", "class_name": "BookPoll" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BookPoll"] }],
+  "ratelimits": [
+    { "name": "WRITES", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ]
+}

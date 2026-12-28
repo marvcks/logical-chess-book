@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>每周选书 · 拆棋书房</title>
+  <link rel="icon" href="assets/brand-avatar.png">
+  <link rel="stylesheet" href="shared.css?v=20261225g">
+  <link rel="stylesheet" href="vote.css?v=1">
+</head>
+<body>
+  <header class="site-topbar">
+    <div class="site-topbar-inner">
+      <a class="brand-link" href="index.html">
+        <img class="brand-avatar" src="assets/brand-avatar.png" width="32" height="32" alt="">
+        <span class="brand-name">拆棋书房</span>
+        <span class="brand-sub">互动国际象棋书库</span>
+      </a>
+      <div class="topbar-right">
+        <a class="ui-btn" href="index.html">返回书架</a>
+        <button class="ui-btn" data-open-feedback data-feedback-type="想看的新书" data-feedback-prefill="我想推荐《">推荐新书</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <div class="kicker">每周选书</div>
+        <h1>下一本，你想读哪本？</h1>
+        <p>我会优先考虑高票棋书，把它做成可以边读边走的互动版。</p>
+      </div>
+      <img src="assets/vote-books.svg" alt="" width="210" height="128">
+    </section>
+    <section class="allowance" aria-label="投票规则">
+      <div class="tickets">
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong id="balance" aria-live="polite">每周 3 票</strong>
+      </div>
+      <div>每本每周限投 1 票，本周可撤回。北京时间每周一零点恢复 3 票，累计票数保留。</div>
+    </section>
+    <section aria-label="选书排行榜">
+      <div class="toolbar">
+        <div role="group" aria-label="榜单排序">
+          <button data-sort="total" aria-pressed="true">累计票数</button>
+          <button data-sort="week" aria-pressed="false">本周新增</button>
+          <button data-sort="last" aria-pressed="false">上周结果</button>
+        </div>
+        <span id="status" role="status">正在获取票数…</span>
+      </div>
+      <p id="summary"></p>
+      <div id="warning" role="alert" hidden><span></span> <button id="retry">重新连接</button></div>
+      <noscript>请开启 JavaScript 查看排名和投票。</noscript>
+      <ol id="ranking"></ol>
+    </section>
+    <footer>
+      <p>找不到想读的书？<button data-open-feedback data-feedback-type="想看的新书" data-feedback-prefill="我想推荐《">推荐一本棋书 →</button></p>
+      <small>免登录投票，按浏览器记录本周选择。榜单只显示汇总票数。</small>
+    </footer>
+  </main>
+  <script src="site-config.js?v=vote1"></script>
+  <script src="shared.js?v=20261225b"></script>
+  <script type="module" src="vote.js?v=1"></script>
+</body>
+</html>

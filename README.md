@@ -74,3 +74,14 @@
 实战谱和 ECO 取自 [PGN Mentor 的菲舍尔对局集](https://www.pgnmentor.com/files.html)，按原书目录、对手、执色、赛事和棋图核对。实战 PGN 不含分析分支。预置 Stockfish 深度 15，可在分析栏选择其他深度重算。扫描件、MinerU 分页原稿和本地校对文件不随网站发布。
 
 在安装 python-chess 的环境运行 `python3 verify_fischer.py` 可校验书架索引、页码、评注覆盖、主线、变化、正文链接及引擎线路。
+
+## 每周选书
+
+[打开投票页](https://marvcks.github.io/logical-chess-book/vote.html)。默认按累计票数排序。点击「本周新增」看当前趋势，周一可切到「上周结果」查看上一轮新增票数。并列第一同时标出，选书和排期由作者决定。
+
+北京时间周一 00:00 开始新一周。每个浏览器每周最多投 3 本，每本 1 票，当周可以撤回。未使用的额度不结转，已投票数累积。浏览器本地保存随机凭据，后端用按周散列的凭据核对投票，每周首次变更时删除往期个人记录，保留每本书的每周汇总。免登录模式无法识别更换设备或清除存储后的同一个人。写入接口设有频率限制。
+
+- 在 `poll/books.mjs` 维护候选书目。保留原书 ID，确定排期后可添加 `archived: true` 退出候选，建议在周一换周时操作。历史汇总不受影响。
+- 前端由 GitHub Pages 发布，`site-config.js` 的 `pollUrl` 指向 Cloudflare Worker。排名通过 WebSocket 推送，连接中断时页面会每 30 秒自动重试同步。服务端使用 SQLite Durable Object 存储。
+- 本地调试时，在站点目录运行 `python3 -m http.server 8819 --bind 127.0.0.1`。另开终端进入 `poll`，运行 `npx wrangler@4 dev --local --port 8799`。访问 http://127.0.0.1:8819/vote.html 会使用本地数据。
+- 部署计票代码或改动候选书目时，在 `poll` 下运行 `npx wrangler@4 deploy`，同时更新网站。保持 Worker 名称、持久对象绑定和实例名不变。授权凭据仅由 Wrangler 管理。
