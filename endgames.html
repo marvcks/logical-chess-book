@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="shared.css">
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
-  <link rel="stylesheet" href="board-coordinates.css?v=coords2">
+  <link rel="stylesheet" href="board-coordinates.css?v=board4">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css?v=read1">
+  <link rel="stylesheet" href="endgames.css?v=board4">
 </head>
 <body>
 <header><div class="bar">
@@ -21,7 +21,7 @@
 <main>
   <section class="desk" aria-label="互动棋盘">
     <div class="row boardtop"><strong id="turn"></strong><button id="switch" hidden>换先</button>
-      <label class="coordinate-option"><input id="toggle-coordinates" type="checkbox" checked>坐标</label>
+      <label class="coordinate-option">坐标<select id="toggle-coordinates" aria-label="棋盘坐标"><option value="outside">外侧</option><option value="squares">每格</option><option value="off">隐藏</option></select></label>
       <button id="flip" title="翻转棋盘">⇅　翻转</button></div>
     <div class="frame"><div class="surface"><div id="board"></div><div id="verdict" hidden aria-hidden="true"></div></div></div>
     <div id="solveBar" hidden>
@@ -107,11 +107,11 @@
     <button value="b" aria-label="升变为象"><piece class="bishop"></piece></button>
   </div>
 </dialog>
-<script src="board-coordinates.js?v=coords2"></script>
+<script src="board-coordinates.js?v=board4"></script>
 <script src="vendor/chess-bundle.js"></script>
 <script src="data/endgames.js?v=100r6"></script>
 <script src="data/endgames-study.js?v=100r4"></script>
 <script src="data/endgames-puzzles.js?v=100r6"></script>
 <script src="data/endgames-commentary.js?v=100r6"></script>
-<script src="endgames.js?v=read1"></script>
+<script src="endgames.js?v=board4"></script>
 </body></html>

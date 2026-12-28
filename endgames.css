@@ -268,3 +268,12 @@ nav button{min-height:42px;min-width:105px}
 #branches button b{min-width:78px}
 @media(max-width:960px){#reasonTitle{font-size:15px}#explanation #guide{font-size:16px}}
 #evidence button{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0;color:var(--green);font-size:13px}
+
+.frame {--coord-color:#fff1da; --frame-inset:12px; padding:6px 6px 18px}
+body[data-coords="outside"] .frame {--frame-inset:30px; padding-left:24px}
+main.manual-board .desk {max-width:none}
+main.manual-board .frame {width:min(100%,calc(var(--board-size) + var(--frame-inset))); margin-inline:auto}
+main.manual-board .surface {max-width:var(--board-size); margin-inline:auto}
+@media (min-width:701px), (orientation:landscape) and (min-width:586px) {
+  main.manual-board.split-board {grid-template-columns:var(--board-column) minmax(0,1fr)}
+}

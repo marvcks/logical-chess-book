@@ -286,7 +286,7 @@ window.initChessBookReader = function (requestedGameId) {
   const cg = Chessground(el.board, {
     fen: game.initialFen,
     orientation: "white",
-    coordinates: true, coordinatesOnSquares: true,
+    coordinates: true, coordinatesOnSquares: false,
     animation: { enabled: true, duration: 220 },
     highlight: { lastMove: true, check: true },
     movable: {
@@ -297,6 +297,12 @@ window.initChessBookReader = function (requestedGameId) {
     },
     drawable: { enabled: true, visible: true },
   });
+
+  window.setupBookBoard(el.board, cg, direction => {
+    stopAutoPlay();
+    if (direction > 0) stepForward();
+    else stepBackward();
+  }, () => !el.promoOverlay.hidden);
 
   const brushPalette = {
     green: { color: "#1d8a52", opacity: 0.78, lineWidth: 9 },
@@ -516,7 +522,7 @@ window.initChessBookReader = function (requestedGameId) {
       return;
     }
     if (state.mode === "free") {
-      if (state.freeIndex > 0) {
+      if (state.freeIndex >= 0) {
         state.freeIndex--;
         syncUI({ scrollBook: false });
       } else {
