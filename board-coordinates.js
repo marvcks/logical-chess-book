@@ -7,7 +7,8 @@ window.setupBookBoard = function (board, ground, step, blocked) {
   const slider = document.getElementById("board-size");
   const reset = document.getElementById("board-reset");
   const sizeKey = reader ? "chessbook.boardWidth" : "chessbook.endgameWidth";
-  const coordKey = "chessbook.coordinates";
+  // Start existing readers on the outside layout too, ignoring legacy display flags.
+  const coordKey = "chessbook.coordinateMode.v2";
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const save = (key, value) => {
     try {
@@ -26,7 +27,8 @@ window.setupBookBoard = function (board, ground, step, blocked) {
     }
   }
   function restore() {
-    coordinates(read(coordKey) || (read("chessbook.showCoordinates") === "false" ? "off" : "outside"));
+    const saved = read(coordKey);
+    coordinates(saved === "squares" || saved === "off" ? saved : "outside");
   }
   restore();
   mode.onchange = () => {
