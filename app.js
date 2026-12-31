@@ -67,12 +67,7 @@ window.initChessBookReader = function (requestedGameId) {
     freeSteps: [],
     freeIndex: -1,
     orientation: "white",
-    showBookArrows: true,
-    showEngineArrow: true,
-    showEvalBar: true,
-    engineEnabled: true,
     engineDepth: preDepth,
-    soundEnabled: true,
     autoPlayTimer: null,
     localEngineAvailable: false,
     evalCache: new Map(),
@@ -151,10 +146,49 @@ window.initChessBookReader = function (requestedGameId) {
     note: document.getElementById("position-note"),
   };
 
+  // Restore display preferences before the board measures the evaluation bar.
+  const displayKey = "chessbook.readerDisplay";
+  const displayToggles = [
+    el.engineEnabled, el.toggleBookArrows, el.toggleEngineArrow,
+    el.toggleEvalBar, el.toggleInlineEval, el.toggleSound,
+  ];
+  const themes = Array.from(el.prefsPopover.querySelectorAll(".theme-chip"));
+  const defaultTheme = document.body.dataset.boardTheme;
+
+  function setTheme(theme) {
+    document.body.dataset.boardTheme = theme;
+    for (const button of themes) {
+      button.classList.toggle("active", button.dataset.theme === theme);
+    }
+  }
+
+  function applyVisibility() {
+    el.evalBarWrap.classList.toggle("hidden-bar", !el.toggleEvalBar.checked);
+    document.body.classList.toggle("hide-inline-eval", !el.toggleInlineEval.checked);
+  }
+
+  function restoreDisplay() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(displayKey)); } catch {}
+    for (const toggle of displayToggles) {
+      const value = saved?.[toggle.id];
+      toggle.checked = typeof value === "boolean" ? value : toggle.defaultChecked;
+    }
+    setTheme(themes.some(button => button.dataset.theme === saved?.theme) ? saved.theme : defaultTheme);
+    applyVisibility();
+  }
+
+  function saveDisplay() {
+    const prefs = { theme: document.body.dataset.boardTheme };
+    for (const toggle of displayToggles) prefs[toggle.id] = toggle.checked;
+    try { localStorage.setItem(displayKey, JSON.stringify(prefs)); } catch {}
+  }
+  restoreDisplay();
+
   // ==================== Sound Synthesizer ====================
   let audioCtx = null;
   function playMoveSound(kind = "move") {
-    if (!state.soundEnabled) return;
+    if (!el.toggleSound.checked) return;
     try {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -298,7 +332,7 @@ window.initChessBookReader = function (requestedGameId) {
     drawable: { enabled: true, visible: true },
   });
 
-  window.setupBookBoard(el.board, cg, direction => {
+  const layoutBoard = window.setupBookBoard(el.board, cg, direction => {
     stopAutoPlay();
     if (direction > 0) stepForward();
     else stepBackward();
@@ -626,14 +660,14 @@ window.initChessBookReader = function (requestedGameId) {
     const info = currentPositionInfo();
     const shapes = [];
 
-    if (state.showBookArrows && info.bookShapes && info.bookShapes.length) {
+    if (el.toggleBookArrows.checked && info.bookShapes && info.bookShapes.length) {
       for (const s of info.bookShapes) shapes.push({ orig: s.orig, dest: s.dest, brush: s.brush || "green" });
     }
 
     if (
-      state.engineEnabled &&
-      state.showEngineArrow &&
-      !(state.mode === "variation" && state.showBookArrows && info.bookShapes.length) &&
+      el.engineEnabled.checked &&
+      el.toggleEngineArrow.checked &&
+      !(state.mode === "variation" && el.toggleBookArrows.checked && info.bookShapes.length) &&
       state.currentEval &&
       state.currentEval.lines &&
       state.currentEval.lines.length &&
@@ -744,7 +778,7 @@ window.initChessBookReader = function (requestedGameId) {
 
   if (browserEngine) {
     browserEngine.onStatus((status) => {
-      if (state.localEngineAvailable) return;
+      if (state.localEngineAvailable || !el.engineEnabled.checked) return;
       if (status === "loading") {
         el.engineStatusPill.className = "status-pill status-cached";
         el.engineStatusText.textContent = "Stockfish 加载中…";
@@ -780,13 +814,16 @@ window.initChessBookReader = function (requestedGameId) {
     updateEngineStatusPill(false);
     if (browserEngine) {
       setTimeout(() => {
-        if (!state.localEngineAvailable) browserEngine.init();
+        if (el.engineEnabled.checked && !state.localEngineAvailable) browserEngine.init();
       }, isLocalHost ? 250 : 80);
     }
   }
 
   function updateEngineStatusPill(isLive) {
-    if (isLive || browserEngine?.ready) {
+    if (!el.engineEnabled.checked) {
+      el.engineStatusPill.className = "status-pill status-cached";
+      el.engineStatusText.textContent = "引擎已关闭";
+    } else if (isLive || browserEngine?.ready) {
       el.engineStatusPill.className = "status-pill status-live";
       el.engineStatusText.textContent = "Stockfish";
     } else {
@@ -796,8 +833,11 @@ window.initChessBookReader = function (requestedGameId) {
   }
 
   async function requestEngineAnalysis(forceLive = false) {
-    if (!state.engineEnabled) {
-      if (browserEngine) browserEngine.stop();
+    state.analyzeAbort?.abort();
+    state.analyzeAbort = null;
+    browserEngine?.stop();
+
+    if (!el.engineEnabled.checked) {
       state.currentEval = null;
       renderEnginePanel(null);
       renderShapes();
@@ -807,12 +847,6 @@ window.initChessBookReader = function (requestedGameId) {
     const info = currentPositionInfo();
     const fen = info.fen;
     const depth = state.engineDepth;
-
-    if (state.analyzeAbort) {
-      state.analyzeAbort.abort();
-      state.analyzeAbort = null;
-    }
-    if (browserEngine) browserEngine.stop();
 
     const liveKey = `${fen}|${depth}`;
     if (!forceLive && state.evalCache.has(liveKey)) {
@@ -870,6 +904,7 @@ window.initChessBookReader = function (requestedGameId) {
         renderEnginePanel(ev, !isFinal);
         renderShapes();
       });
+      if (!el.engineEnabled.checked) return;
       if (finalEv) {
         state.evalCache.set(liveKey, finalEv);
         if (currentPositionInfo().fen === fen) {
@@ -930,10 +965,9 @@ window.initChessBookReader = function (requestedGameId) {
   function renderEnginePanel(ev, isLoading = false, showOfflineHint = false) {
     el.engineSpinner.hidden = !isLoading;
     el.engineOfflineTip.hidden = true;
-    el.evalBarWrap.classList.toggle("hidden-bar", !state.showEvalBar);
     el.evalBar.classList.toggle("flipped", state.orientation === "black");
 
-    if (!state.engineEnabled) {
+    if (!el.engineEnabled.checked) {
       el.engineScoreBig.textContent = "关闭";
       el.engineScoreBig.className = "engine-score-big";
       el.engineDepthBadge.textContent = "";
@@ -1562,18 +1596,42 @@ window.initChessBookReader = function (requestedGameId) {
     }
   });
 
-  el.toggleBookArrows.onchange = () => { state.showBookArrows = el.toggleBookArrows.checked; renderShapes(); };
-  el.toggleEngineArrow.onchange = () => { state.showEngineArrow = el.toggleEngineArrow.checked; renderShapes(); };
-  el.toggleEvalBar.onchange = () => {
-    state.showEvalBar = el.toggleEvalBar.checked;
-    el.evalBarWrap.classList.toggle("hidden-bar", !state.showEvalBar);
-  };
-  el.toggleInlineEval.onchange = () => {
-    document.body.classList.toggle("hide-inline-eval", !el.toggleInlineEval.checked);
-  };
-  el.toggleSound.onchange = () => { state.soundEnabled = el.toggleSound.checked; };
+  function refreshEngine() {
+    updateEngineStatusPill(state.localEngineAvailable);
+    if (el.engineEnabled.checked && !state.localEngineAvailable) browserEngine?.init();
+    requestEngineAnalysis(false);
+  }
 
-  el.engineEnabled.onchange = () => { state.engineEnabled = el.engineEnabled.checked; requestEngineAnalysis(false); };
+  for (const toggle of displayToggles) {
+    toggle.onchange = () => {
+      saveDisplay();
+      if (toggle === el.engineEnabled) return refreshEngine();
+      applyVisibility();
+      if (toggle === el.toggleEvalBar) layoutBoard();
+      if (toggle === el.toggleBookArrows || toggle === el.toggleEngineArrow) renderShapes();
+    };
+  }
+  for (const button of themes) {
+    button.onclick = () => {
+      setTheme(button.dataset.theme);
+      saveDisplay();
+    };
+  }
+
+  function refreshDisplay() {
+    const engineWasEnabled = el.engineEnabled.checked;
+    restoreDisplay();
+    layoutBoard();
+    if (engineWasEnabled !== el.engineEnabled.checked) refreshEngine();
+    else renderShapes();
+  }
+  window.addEventListener("storage", event => {
+    if (event.key === displayKey || event.key === null) refreshDisplay();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) refreshDisplay();
+  });
+
   el.engineDepthSelect.onchange = () => { state.engineDepth = Number(el.engineDepthSelect.value); requestEngineAnalysis(false); };
   el.btnReanalyze.onclick = () => {
     if (!state.localEngineAvailable && !(browserEngine && !browserEngine.failed)) {
@@ -1581,14 +1639,6 @@ window.initChessBookReader = function (requestedGameId) {
     }
     requestEngineAnalysis(true);
   };
-
-  document.querySelectorAll(".theme-chip").forEach((btn) => {
-    btn.onclick = () => {
-      document.querySelectorAll(".theme-chip").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.body.setAttribute("data-board-theme", btn.dataset.theme);
-    };
-  });
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.onclick = () => {

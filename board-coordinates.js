@@ -23,7 +23,8 @@ window.setupBookBoard = function (board, ground, step, blocked) {
     const squares = value === "squares";
     if (ground.state.coordinatesOnSquares !== squares) {
       ground.set({ coordinatesOnSquares: squares });
-      ground.redrawAll();
+      // Let the pending draw finish before replacing the SVG that holds the arrows.
+      requestAnimationFrame(() => ground.redrawAll());
     }
   }
   function restore() {
@@ -154,6 +155,6 @@ window.setupBookBoard = function (board, ground, step, blocked) {
   });
   window.addEventListener("pageshow", e => { if (e.persisted) reload(); });
   window.addEventListener("resize", layout);
-  document.getElementById("toggle-eval-bar")?.addEventListener("change", () => requestAnimationFrame(layout));
   layout();
+  return layout;
 };
