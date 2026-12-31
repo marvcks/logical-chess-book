@@ -10,34 +10,29 @@
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="board-coordinates.css?v=board4">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
-  <link rel="stylesheet" href="endgames.css?v=board4">
+  <link rel="stylesheet" href="endgames.css?v=practice1">
 </head>
-<body>
+<body data-board-theme="walnut">
 <header><div class="bar">
   <a href="index.html" class="brand"><img src="assets/brand-avatar.png" alt="" width="30" height="30">拆棋书房</a>
   <span class="book">必须掌握的 100 个残局 <small>增订版</small></span>
+  <button id="settings" aria-haspopup="dialog"><i></i>棋盘设置</button>
   <button id="open"><b>☰</b> 全书目录</button>
 </div></header>
 <main>
   <section class="desk" aria-label="互动棋盘">
     <div class="row boardtop"><strong id="turn"></strong><button id="switch" hidden>换先</button>
-      <label class="coordinate-option">坐标<select id="toggle-coordinates" aria-label="棋盘坐标"><option value="outside">外侧</option><option value="squares">每格</option><option value="off">隐藏</option></select></label>
-      <button id="flip" title="翻转棋盘">⇅　翻转</button></div>
+      <button id="flip" title="翻转棋盘（F）">⇅ 翻转</button></div>
     <div class="frame"><div class="surface"><div id="board"></div><div id="verdict" hidden aria-hidden="true"></div></div></div>
-    <div id="solveBar" hidden>
-      <strong id="objective"></strong>
-      <button id="undo" title="退回上一次自己走棋前">撤回</button>
-      <button id="clue">提示</button>
-      <button id="again">重来</button>
-    </div>
     <div class="controls" id="controls">
-      <button id="reset" title="回到原图" aria-label="回到原图">↺ <small>重置</small></button>
-      <button id="prev" title="上一步（←）" aria-label="上一步">‹</button>
-      <button id="play" aria-label="播放当前路线">▶</button>
-      <button id="next" title="下一步（→）" aria-label="下一步">›</button>
-      <button id="copy">复制 FEN</button>
+      <button id="reset" title="起始局面（↑）" aria-label="起始局面"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-14-8 7 8 7"/></svg></button>
+      <button id="prev" title="上一步（←）" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="m15 5-8 7 8 7"/></svg></button>
+      <button id="play" aria-label="播放当前路线" title="播放或暂停">▶</button>
+      <button id="next" title="下一步（→）" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="m9 5 8 7-8 7"/></svg></button>
+      <button id="latest" title="最新局面（↓）" aria-label="最新局面"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7"/></svg></button>
     </div>
-    <div id="tips"><div id="coach" role="status"></div><button id="read">看讲解 ↓</button></div>
+    <div class="shortcuts"><span>↑ 起点　↓ 最新</span><span>← → 或滚轮逐步回看</span><button id="copy">复制 FEN</button></div>
+    <div id="tips"><div id="coach" role="status"></div><button id="read">看讲解</button></div>
   </section>
   <article>
     <div class="lessonHeading">
@@ -47,16 +42,23 @@
     </div>
     <div id="topics" hidden></div>
     <section id="study">
+      <div id="modes" role="group" aria-label="练习方式">
+        <button id="practice">解题</button>
+        <button id="reveal" aria-controls="explanation">逐步讲解</button>
+        <button id="explore" title="从当前局面开始，双方手动走棋">自由试走</button>
+      </div>
       <div id="prompt">
         <div class="row"><h2 id="topic"></h2><small id="figure"></small></div>
         <p id="question"></p>
       </div>
-      <div id="task" hidden><div class="row"><b id="taskTitle"></b><small id="myCount"></small></div><div id="taskNote"></div></div>
-      <div id="modes">
-        <button id="reveal" class="primary" aria-controls="explanation">看讲解</button>
-        <button id="practice">重新试走</button>
-        <button id="explore" title="双方手动走棋">自由试走</button>
-        <button id="nextPuzzle" hidden>下一题　›</button>
+      <div id="task" hidden role="status"><div class="row"><b id="taskTitle"></b><small id="myCount"></small></div><div id="taskNote"></div></div>
+      <div id="solveBar" hidden>
+        <button id="clue">提示</button>
+        <button id="solution">看解法</button>
+        <button id="undo" title="退回上一次自己走棋前">撤回</button>
+        <button id="again">重来</button>
+        <button id="resume" class="primary" hidden>回到最新局面</button>
+        <button id="nextPuzzle" class="primary" hidden>下一题　›</button>
       </div>
       <div id="explanation" hidden aria-live="polite" aria-atomic="true">
         <div class="note">
@@ -65,19 +67,19 @@
           <div id="evidence" hidden></div>
           <p id="hint" hidden></p>
         </div>
+        <div class="row" id="playback">
+          <button id="return">回到演示</button>
+          <button id="advance" class="primary">下一步　›</button>
+        </div>
       </div>
-      <div id="history" hidden>
+      <div id="history">
         <div class="row"><b id="route"></b><small id="step"></small></div>
         <div id="moves" class="wrap"></div>
         <small id="notation">! 好着　? 失误　+ 将军　# 将死</small>
-        <div class="row" id="playback">
-          <button id="advance" class="primary">下一步　›</button>
-          <button id="return">回到演示</button>
-        </div>
       </div>
       <details id="compare" hidden>
         <summary id="alternatives"></summary>
-        <p>点选变化，直接跳到分歧处。</p>
+        <p>点选走法，查看分歧处的局面和用意。</p>
         <div id="branches"></div>
       </details>
       <details id="lessonNote">
@@ -92,6 +94,17 @@
   </article>
 </main>
 <footer>Jesús de la Villa · 100 Endgames You Must Know · New In Chess<br>原书要点据增订版整理 · 逐步解析含局面分析与残局库对照 · 阅读进度保存在本机</footer>
+<dialog id="preferences" aria-labelledby="prefsTitle">
+  <div class="row"><h2 id="prefsTitle">棋盘设置</h2><button id="closePrefs" aria-label="关闭设置">×</button></div>
+  <div class="themes" role="group" aria-label="棋盘配色">
+    <button data-theme="walnut"><i></i>胡桃木</button>
+    <button data-theme="sage"><i></i>青瓷绿</button>
+    <button data-theme="blue"><i></i>雾蓝</button>
+    <button data-theme="brown"><i></i>经典棕</button>
+  </div>
+  <label class="row">棋盘坐标<select id="toggle-coordinates" autocomplete="off"><option value="outside">外侧</option><option value="squares">每格</option><option value="off">隐藏</option></select></label>
+  <div class="row"><label for="board-size">棋盘大小</label><input type="range" id="board-size"><button id="board-reset">自动</button></div>
+</dialog>
 <dialog id="index">
   <div class="row"><h2>全书目录</h2><button id="close" aria-label="关闭目录">×</button></div>
   <div id="progress"></div><progress max="100" value="0"></progress>
@@ -107,11 +120,11 @@
     <button value="b" aria-label="升变为象"><piece class="bishop"></piece></button>
   </div>
 </dialog>
-<script src="board-coordinates.js?v=board5"></script>
+<script src="board-coordinates.js?v=board6"></script>
 <script src="vendor/chess-bundle.js"></script>
 <script src="data/endgames.js?v=100r6"></script>
 <script src="data/endgames-study.js?v=100r4"></script>
 <script src="data/endgames-puzzles.js?v=100r6"></script>
 <script src="data/endgames-commentary.js?v=100r6"></script>
-<script src="endgames.js?v=board4"></script>
+<script src="endgames.js?v=practice1"></script>
 </body></html>

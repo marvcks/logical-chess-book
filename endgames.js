@@ -14,8 +14,32 @@
     return b;
   }
 
+  const themeKey = "chessbook.endgameTheme";
+  const palettes = [...document.querySelectorAll(".themes button")];
+  function theme(value) {
+    const selected = palettes.some(b => b.dataset.theme === value) ? value : "walnut";
+    document.body.dataset.boardTheme = selected;
+    for (const b of palettes) b.setAttribute("aria-pressed", b.dataset.theme === selected);
+  }
+  function restoreTheme() {
+    try { theme(localStorage.getItem(themeKey) || JSON.parse(localStorage.getItem("chessbook.readerDisplay"))?.theme); }
+    catch { theme(); }
+  }
+  restoreTheme();
+  window.addEventListener("storage", restoreTheme);
+  for (const b of palettes) b.onclick = () => {
+    theme(b.dataset.theme);
+    try { localStorage.setItem(themeKey, b.dataset.theme); } catch {}
+  };
+  $("settings").onclick = () => { stop(); $("preferences").showModal(); };
+  $("closePrefs").onclick = () => $("preferences").close();
+  $("preferences").onclick = e => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) e.currentTarget.close();
+  };
+
   const key = "endgames.2015.v1";
-  let saved = {star: {}, done: {}, last: 1};
+  let saved = {star: {}, done: {}, solved: {}, last: 1};
   try { Object.assign(saved, JSON.parse(localStorage.getItem(key))); } catch {}
   function save() {
     try { localStorage.setItem(key, JSON.stringify(saved)); }
@@ -43,6 +67,10 @@
   };
 
   let index, lesson, commentary, paths, branch, revealed, practicing, free, feedback;
+  let session, preview, answerFrom;
+  const studies = window.ENDGAME_STUDY || books.map(b => b.figs.map((f,i) => ({
+    topic: "示例 " + (i+1), question: "轮到你走，怎样完成目标？"
+  })));
   const tag = mark => ({"!":"好着","!!":"妙着","?":"失误","??":"严重失误","?!":"值得商榷","!?":"有趣的尝试"})[mark];
   const mistake = mark => mark === "?" || mark === "??";
   const diagramName = f => f.caption?.replace(/^Position /,"图 ") || "对照图";
@@ -67,8 +95,8 @@
   function selectFigure(i) {
     index = saved.example = i;
     fig = {...item.figs[i]};
-    lesson = ENDGAME_STUDY[id-1][i];
-    text("lead",ENDGAME_COMMENTARY.ideas[id-1]);
+    lesson = studies[id-1][i];
+    text("lead",window.ENDGAME_COMMENTARY?.ideas[id-1] || item.guide);
     save();
     document.title = lesson.topic + " · " + item.title + "｜必须掌握的 100 个残局";
     $("switch").hidden = !fig.switch;
@@ -76,7 +104,7 @@
     $("list").hidden = item.figs.length < 2;
     $("topics").replaceChildren();
     toggleList(false);
-    ENDGAME_STUDY[id-1].forEach((entry, k) => {
+    studies[id-1].forEach((entry, k) => {
       const style = k === i ? "active" : "";
       const choose = () => selectFigure(k);
       const row = button($("topics"),entry.topic,choose,style);
@@ -94,7 +122,7 @@
     text("back",i ? "‹　上一示例" : "‹　上一课");
     const last = i === item.figs.length-1;
     text("forward",!last ? "下一示例　›" : id < books.length ? "下一课　›" : "回到目录");
-    $("forward").title = ENDGAME_STUDY[id-1][i+1]?.topic || books[id]?.title || "返回目录";
+    $("forward").title = studies[id-1][i+1]?.topic || books[id]?.title || "返回目录";
     board.set({animation:{enabled:false}});
     preparePaths();
     startPuzzle(true);
@@ -103,7 +131,12 @@
   }
   function preparePaths() {
     const swapped = fig.fen !== item.figs[index].fen;
-    commentary = ENDGAME_COMMENTARY.figures[id + "." + (index+1) + (swapped ? "s" : "")];
+    commentary = window.ENDGAME_COMMENTARY?.figures[id + "." + (index+1) + (swapped ? "s" : "")];
+    $("reveal").disabled = $("read").disabled = !commentary;
+    if (!commentary) {
+      paths = [];
+      return;
+    }
     fig.lines = commentary.demo ? [commentary.demo] : item.figs[index].lines;
     fig.marks = commentary.demo ? [] : item.figs[index].marks;
     paths = fig.lines.map((s,j) => {
@@ -170,6 +203,19 @@
   // Each value is [fixed reply, next node], or null for the last move.
   let puzzle, node, phase, tone, pending, markerTimer, markedSquare, hintLevel;
   let turns = [];
+  const puzzleKey = () => [id,index+1,Number(fig.fen !== item.figs[index].fen)].join("-");
+  // Finish an automatic reply before switching modes or browsing the record.
+  let queued;
+  function schedule(fn, delay) {
+    queued = fn;
+    pending = setTimeout(settle, delay);
+  }
+  function settle() {
+    clearTimeout(pending);
+    const fn = queued;
+    queued = null;
+    fn?.();
+  }
   const sideName = () => puzzle.side === "w" ? "白" : "黑";
   const objective = () => ({win:"保持胜势",draw:"守住和棋",line:"找出解法"})[puzzle.goal];
 
@@ -198,6 +244,7 @@
   }
   function cancelPuzzle() {
     clearTimeout(pending);
+    queued = null;
     clearVerdict();
     hintLevel = 0;
     tone = feedback = "";
@@ -213,8 +260,8 @@
   }
   function startPuzzle(orientToPlayer = false) {
     cancelPuzzle();
-    const swapped = Number(fig.fen !== item.figs[index].fen);
-    puzzle = ENDGAME_PUZZLES[[id,index+1,swapped].join("-")];
+    session = preview = null;
+    puzzle = ENDGAME_PUZZLES[puzzleKey()];
     if (orientToPlayer) orientation = puzzle.side === "w" ? "white" : "black";
     node = 0;
     turns = [];
@@ -225,7 +272,7 @@
     phase = puzzle.start ? "waiting" : "ready";
     if (puzzle.start) prompt("你执" + sideName() + "，系统先走。");
     loadLine([],0);
-    if (puzzle.start) pending = setTimeout(() => {
+    if (puzzle.start) schedule(() => {
       const san = sayMove(puzzle.start);
       phase = "ready";
       prompt("对方走了 " + san + "，轮到你了。");
@@ -233,24 +280,23 @@
     },550);
   }
   function renderPuzzle() {
+    const answer = phase === "answer";
+    const reviewing = !answer && cursor < line.length;
     const solved = phase === "solved";
-    const locked = phase !== "ready";
+    const locked = reviewing || phase !== "ready";
     const player = "你执" + sideName();
     const objectiveText = player + " · " + objective();
-    const defaultText = "直接走棋。对方会自动应手，走错会自动退回。";
+    const defaultText = "在棋盘上走一步，对方会自动应手。";
     const question = fig.fen === item.figs[index].fen ? puzzle.question || lesson.question :
       "已换先。现在" + player + "，怎样才能" + objective() + "？";
     const note = feedback || defaultText;
     $("coach").dataset.tone = $("task").dataset.tone = tone;
-    text("objective", solved ? "✓ 本题完成" : objectiveText);
     text("question",question);
-    text("coach", feedback || question);
-    text("taskTitle",solved ? "✓ 解题成功" : objectiveText);
+    text("coach", feedback);
+    $("tips").hidden = !feedback;
+    text("taskTitle",solved ? "✓ 本题完成" : objectiveText);
     text("taskNote",note);
-    text("myCount","已走 " + turns.length + " 步");
-    text("practice","重新解题");
-    text("route","解题记录");
-    text("step",solved ? "已完成" : player);
+    text("myCount","你已走 " + turns.length + " 步");
     text("turn",solved ? "本题完成" : phase === "waiting" ? "对方走棋…" :
       player + (pos.isCheck() ? " · 被将军" : " · 轮到你"));
     $("turn").className = puzzle.side === "w" ? "white" : "black";
@@ -259,17 +305,45 @@
     $("clue").disabled = locked;
     text("clue",hintLevel ? "看走法" : "提示");
     $("nextPuzzle").hidden = !solved || (id === books.length && index === item.figs.length-1);
+    $("resume").hidden = !reviewing;
+    $("undo").hidden = $("again").hidden = reviewing;
+    $("clue").hidden = reviewing || solved || answer;
+    $("solution").hidden = reviewing || solved;
+    $("solution").disabled = locked && !answer;
+    text("solution",answer ? "继续解题" : "看解法");
+    if (answer) {
+      $("undo").hidden = true;
+      $("tips").hidden = true;
+      $("turn").className = pos.turn;
+      text("turn","解法 · " + cursor + " / " + line.length);
+      text("route","参考解法");
+      text("myCount","");
+      text("taskTitle",cursor ? $("moves").querySelector(".active").textContent : "起始局面");
+      const j = matching(line.slice(0,cursor))[0];
+      const note = paths[j]?.[cursor-1]?.note;
+      text("taskNote",note?.why || (cursor < line.length ? "点棋谱或按 → 查看下一着。" : "参考解法结束。点「继续解题」回到刚才的局面。"));
+    }
+    if (reviewing) {
+      $("nextPuzzle").hidden = $("tips").hidden = true;
+      $("task").dataset.tone = "";
+      $("turn").className = pos.turn;
+      text("turn","回看 · " + cursor + " / " + line.length);
+      text("taskTitle","回看棋局");
+      text("taskNote","解题进度已保留。按 ↓ 或点棋盘下方最右侧的按钮返回。");
+    }
     if (locked) lockBoard();
   }
   function finishPuzzle() {
     phase = "solved";
+    saved.solved[puzzleKey()] = true;
+    save();
     const result = pos.isCheckmate() ? "将死！" : pos.isEnd() ? "和棋。" :
       puzzle.goal === "win" ? "你保持了胜势。" : puzzle.goal === "draw" ? "你守住了和棋。" : "这段练习已完成。";
     prompt(result + "可以看讲解复盘，或继续下一题。","right");
     renderPuzzle();
   }
   function tryMove(u) {
-    if (phase !== "ready") return;
+    if (phase !== "ready" || cursor !== line.length) return show(cursor);
     const decision = puzzle.nodes[node];
     const response = decision.moves[u];
     const san = sayMove(u);
@@ -285,11 +359,16 @@
       verdict(u,false);
       let why = decision.partial || puzzle.goal === "line" ? "不符合本题预设解法" :
         puzzle.goal === "win" ? "这步会丢掉胜势" : "这步守不住和棋";
-      if (id === 3 && index === 0 && node === 0 && u === "f5f6") why = "黑王能走 Ke8 取得对王";
-      if (id === 3 && index === 2 && node === 0 && u === "e4e5") why = "黑王能走 Ke7，挡住三个关键格";
+      const wrong = matching([...line,u]).map(j => paths[j][cursor].note).find(n => n.error);
+      const alternative = matching(line).map(j => paths[j][cursor]?.note).find(n => n?.alt === "对比" && n.test?.[0] === u);
+      if (wrong) why = wrong.why.replace(/。$/, "");
+      else if (alternative?.test[1]) {
+        const reply = makeSan(attempted,parseUci(alternative.test[1]));
+        why += "。对方可走 " + reply + "，最佳应对下为" + alternative.result;
+      }
       prompt(san + "　" + why + "。再试一次。","wrong");
       renderPuzzle();
-      pending = setTimeout(() => {
+      schedule(() => {
         clearVerdict();
         phase = "ready";
         show(cursor);
@@ -303,7 +382,7 @@
     loadLine([...line,u],cursor+1);
     verdict(u,true);
     if (!response) return finishPuzzle();
-    pending = setTimeout(() => {
+    schedule(() => {
       const [reply,nextNode] = response;
       const replySan = sayMove(reply);
       node = nextNode;
@@ -341,25 +420,63 @@
       "可以试试 " + sayMove(u) + "，从 " + orig + " 到 " + dest + "。","hint");
     renderPuzzle();
   };
+  // Solve from the current decision, even when the book illustrates a mistake.
+  // Previewing this continuation never counts as completing the exercise.
+  $("solution").onclick = () => {
+    if (phase === "answer") {
+      phase = "ready";
+      prompt("回到刚才的局面，轮到你了。");
+      loadLine(line.slice(0,answerFrom),answerFrom);
+    } else {
+      if (phase !== "ready" || cursor !== line.length) return;
+      answerFrom = cursor;
+      const path = line.slice();
+      let i = node;
+      while (i >= 0) {
+        const [move,reply] = Object.entries(puzzle.nodes[i].moves)[0];
+        path.push(move);
+        if (!reply) break;
+        path.push(reply[0]);
+        i = reply[1];
+      }
+      phase = "answer";
+      hintLevel = 0;
+      prompt("");
+      loadLine(path,answerFrom+1);
+    }
+    focusBoard();
+  };
   $("again").onclick = () => { startPuzzle(); focusBoard(); };
+  $("resume").onclick = () => { go(line.length); focusBoard(); };
   $("nextPuzzle").onclick = () => $("forward").click();
-  $("explore").onclick = () => {
+  function pausePuzzle() {
+    if (!practicing) return;
+    settle();
+    session = {line, cursor, phase, feedback:hintLevel ? "" : feedback, tone:hintLevel ? "" : tone};
     cancelPuzzle();
-    practicing = revealed = false;
+    practicing = false;
+  }
+  $("explore").onclick = () => {
+    if (free) return;
+    pausePuzzle();
+    revealed = false;
     free = true;
+    preview = null;
     branch = 0;
+    feedback = "";
     $("compare").open = false;
-    loadLine([],0);
+    loadLine(line.slice(0,cursor),cursor);
     focusBoard();
   };
   function choosePath(j, step = 0) {
-    cancelPuzzle();
+    pausePuzzle();
+    preview = null;
     revealed = true;
-    practicing = free = false;
+    free = false;
     feedback = "";
     branch = j;
     $("compare").open = false;
-    loadLine(fig.lines[j]?.split(" ") || [], step);
+    loadLine(paths[j].map(m => m.u), step);
   }
   $("switch").onclick = () => {
     fig.fen = fig.fen.replace(/ [wb] /, turn => turn === " w " ? " b " : " w ");
@@ -367,16 +484,30 @@
     startPuzzle(true);
   };
   $("reveal").onclick = () => {
-    if (revealed) return;
+    if (revealed || !paths.length) return;
+    pausePuzzle();
     const matches = matching(line.slice(0,cursor));
     const j = matches[0] ?? 0;
     choosePath(j, matches.length ? cursor : 0);
     focusBoard();
   };
   $("read").onclick = () => $("reveal").click();
-  $("practice").onclick = () => { startPuzzle(); focusBoard(); };
+  $("practice").onclick = () => {
+    if (practicing) return;
+    if (!session) startPuzzle();
+    else {
+      practicing = true;
+      revealed = free = false;
+      branch = 0;
+      preview = null;
+      ({phase,feedback,tone} = session);
+      loadLine(session.line,session.cursor);
+    }
+    focusBoard();
+  };
   $("return").onclick = () => {
-    choosePath(branch ? parent(branch) : 0, branch ? fork(branch) : 0);
+    if (preview) choosePath(branch,preview.origin);
+    else choosePath(branch ? parent(branch) : 0, branch ? fork(branch) : 0);
     focusBoard();
   };
   $("advance").onclick = () => { go(cursor === line.length ? 0 : cursor + 1); focusBoard(); };
@@ -393,7 +524,7 @@
   function updateAddress() {
     const params = new URLSearchParams({n:id,fig:index+1});
     if (fig.fen !== item.figs[index].fen) params.set("swap","1");
-    if (revealed && !free) {
+    if (revealed && !preview) {
       if (branch) params.set("line",branch+1);
       params.set("step",cursor);
     }
@@ -401,98 +532,98 @@
     const next = (local ? "#" : "?") + params;
     if ((local ? location.hash : location.search) !== next) history.replaceState(null,"",next);
   }
-  function setReadingLayout(reading) {
-    const study = $("study");
-    if (study.classList.contains("reading") === reading) return;
-    study.classList.toggle("reading", reading);
-    // Keep tab order in sync with the visible order in each mode.
-    if (reading) {
-      $("lead").before($("prompt"));
-      $("compare").after($("modes"));
-    } else {
-      study.prepend($("prompt"));
-      $("task").after($("modes"));
-    }
-  }
   function explain() {
     cancelAnimationFrame(addressFrame);
     addressFrame = requestAnimationFrame(updateAddress);
-    $("controls").hidden = practicing;
-    $("solveBar").hidden = $("task").hidden = !practicing;
-    $("nextPuzzle").hidden = true;
-    $("coach").dataset.tone = "";
-    $("explore").hidden = free;
-    if (!practicing) text("question",fig.fen === item.figs[index].fen ? lesson.question : "换一方先走，会改变局面的胜负吗？");
-    const main = paths[0]?.[0];
-    const current = revealed && !free && paths[branch]?.[cursor-1];
-    if (revealed) explainStep(current);
-    $("reveal").hidden = revealed;
-    text("practice", "开始解题");
+    $("study").classList.toggle("reading",revealed);
+    for (const [mode,active] of [["practice",practicing],["reveal",revealed],["explore",free]]) pressed(mode,active);
+    $("solveBar").hidden = !practicing;
+    $("task").hidden = revealed;
+    $("tips").hidden = true;
+    $("question").hidden = !practicing || phase === "answer";
+    $("topic").parentElement.hidden = !revealed;
     $("explanation").hidden = !revealed;
-    setReadingLayout(revealed);
-    $("history").hidden = !line.length || (!revealed && !practicing && !free);
+    $("history").hidden = !line.length;
     $("compare").hidden = !revealed || paths.length < 2;
-    $("playback").hidden = practicing || !revealed;
-    $("notation").hidden = practicing;
-    $("return").hidden = !free && !branch;
-    text("return",branch && !free ? "回到分歧前" : "回到演示");
-    text("advance",cursor === line.length ? "回到起点" : "下一步　›");
-    text("route",practicing ? "我的走法" : free ? "自由试走" : branch ? "对比走法" : commentary.demo ? "补充演示" : mistake(main?.mark) ? "反例演示" : "书中演示");
-    text("step",practicing ? "已走 " + cursor + " 步" : cursor + " / " + line.length + " 步");
+    $("notation").hidden = !revealed;
+    $("return").hidden = !preview && !branch;
+    text("return",preview ? "返回原着" : "回到分歧前");
+    text("route",practicing ? "解题记录" : free ? "试走记录" : preview ? "对照演示" : branch ? "对比走法" :
+      commentary.demo ? "补充演示" : mistake(paths[0][0].mark) ? "反例演示" : "书中演示");
+    text("step",cursor + " / " + line.length + " 着");
+    $("latest").title = revealed || phase === "answer" ? "本线最后一着（↓）" : "最新局面（↓）";
     Array.from($("branches").children).forEach((el,i) => el.classList.toggle("active",i+1===branch));
-    const coach = $("coach");
-    coach.replaceChildren();
     if (practicing) return renderPuzzle();
-    if (feedback) coach.append(feedback);
-    else if (free) coach.append("自由试走中，双方手动。返回演示后可继续逐步读解。");
-    else if (!current) coach.append("点选棋谱或用左右箭头，逐步查看每着的用意。");
-    else {
-      const key = document.createElement("b");
-      key.textContent = "原书要点";
-      coach.append(key,ENDGAME_COMMENTARY.ideas[id-1]);
+    if (free) {
+      $("task").dataset.tone = "";
+      text("taskTitle","自由试走");
+      text("myCount","");
+      text("taskNote",feedback || "双方都由你走，可从任意一步改走。切回解题可继续原来的练习。");
+      return;
     }
+    const path = preview?.path || paths[branch];
+    text("advance",cursor === line.length ? "回到起点" : "下一着　" + path[cursor].label + "  ›");
+    explainStep(path[cursor-1]);
   }
+
   function explainStep(current) {
     const note = current?.note;
     const switched = fig.fen !== item.figs[index].fen;
-    const first = paths[0][0];
-    const overview = switched ? "换先后，" + (fig.fen.includes(" w ") ? "白" : "黑") +
-      "方先走。比较改变行棋顺序以后，双方还能否实现原来的计划。" :
-      commentary.start || lesson.reason || item.guide;
-    const intro = (commentary.demo ? "补充演示" : mistake(first.mark) ? "原书反例" : "原书要点");
-    text("reasonTitle",free ? "自由试走" : current ? current.label + "　这步的用意" : intro);
-    text("guide",free ? "这里可以自行推演。返回演示后，讲解会继续跟随棋谱。" :
-      note ? note.why : ENDGAME_COMMENTARY.ideas[id-1]);
-    const assessment = $("assessment");
-    assessment.textContent = note?.error ? note.label : [note?.label,note?.score].filter(Boolean).join(" · ");
-    assessment.title = note?.score ? "残局库判定，按双方最佳应对计算" : "";
+    const intro = commentary.demo ? "补充演示" : mistake(paths[branch][0].mark) ? "反例演示" : "解题思路";
+    const overview = commentary.start || (!switched && lesson.reason) || $("lead").textContent;
+    const mover = pos.turn === "white" ? "黑方" : "白方";
+    text("reasonTitle",current ? mover + "　" + current.label : intro);
+    text("guide",note?.why || overview);
+    text("assessment",[note?.label,note?.score].filter(Boolean).join(" · "));
+    $("assessment").title = note?.score ? "残局库判定，按双方最佳应对计算" : "";
     $("explanation").classList.toggle("error",!!note?.error);
-    $("hint").hidden = !fig.hint || !!current || free || switched;
+    $("hint").hidden = !fig.hint || !!current || switched || fig.hint === overview;
     const proof = $("evidence");
     proof.replaceChildren();
-    if (note?.test) {
+    if (note?.test && !preview) {
       const continuation = note.alt === "续着";
-      const start = continuation ? pos.clone() : position(fig.fen);
-      if (!continuation) for (const u of line.slice(0,cursor-1)) start.play(parseUci(u));
+      const offset = continuation ? cursor : cursor-1;
+      const prefix = line.slice(0,offset);
+      const start = position(fig.fen);
+      for (const u of prefix) start.play(parseUci(u));
       const sample = note.test.map((u,i) => {
         const m = parseUci(u);
-        const num = start.turn === "white" ? start.fullmoves + "." : i ? "" : start.fullmoves + "...";
-        const label = num + makeSan(start,m);
+        const label = start.fullmoves + (start.turn === "white" ? "." : "...") + makeSan(start,m);
+        const match = matching([...prefix,...note.test.slice(0,i+1)])[0];
+        const known = paths[match]?.[offset+i]?.note;
+        const captured = start.board.get(m.to);
+        const piece = {pawn:"兵",bishop:"象",knight:"马",rook:"车",queen:"后"};
+        const side = start.turn === "white" ? "白方" : "黑方";
         start.play(m);
-        return label;
+        const reply = note.test[i+1];
+        const details = [];
+        if (captured) details.push(side + "吃掉了 " + u.slice(2,4) + " 上的" + piece[captured.role] + "。");
+        if (start.isCheckmate()) details.push(side + "将死对方。");
+        else if (start.isStalemate()) details.push("对方未被将军，却没有合法着法，形成逼和。");
+        else if (reply) details.push("对方可以应 " + makeSan(start,parseUci(reply)) + "。");
+        if (!details.length || !start.isEnd()) details.push("双方最佳应对下，结果是" + note.result + "。");
+        return {u,label,note:known || {why:details.join(""),focus:[u.slice(2,4)]}};
       });
-      const title = continuation ? "残局库续例" : note.error ? "可以改走" : "若改走";
-      proof.append(title + " ",Object.assign(document.createElement("b"),{textContent:sample.join(" ")}),
-        "，残局库判定" + note.result + "。");
-      if (!continuation) {
-        const route = matching([...line.slice(0,cursor-1),...note.test])[0];
-        if (route !== undefined) button(proof,"看这条变化",() => {
-          choosePath(route,cursor);
-          focusBoard();
-        });
+      const title = continuation ? "接下来" : note.error ? "更好的选择" : "换一种走法";
+      const result = note.score && note.score !== note.result ? note.score + " → " + note.result : note.result;
+      const heading = document.createElement("div");
+      heading.className = "row";
+      heading.append(Object.assign(document.createElement("strong"),{textContent:title}),
+        Object.assign(document.createElement("small"),{textContent:result}));
+      proof.append(heading);
+      const choice = previewStep => {
+        const path = [...paths[branch].slice(0,offset),...sample];
+        preview = {path,origin:cursor};
+        loadLine(path.map(m => m.u), offset + previewStep + 1);
+        focusBoard();
+      };
+      sample.forEach((m,i) => button(proof,m.label,() => choice(i)));
+      let reason = sample.find(m=>m.note.error)?.note.why;
+      if (!reason && id === 1 && index === 0 && offset === 0 && note.test[0] === "a2a3") {
+        reason = "只推一格，白兵还要走五步。黑王到 f7 后已经进入兵的正方形，来得及追上。";
+        sample[0].note.why = reason;
       }
-    } else if (!current && !free) {
-      proof.append(overview);
+      if (reason && reason !== note.why) proof.append(Object.assign(document.createElement("p"),{textContent:reason}));
     }
     proof.hidden = !proof.textContent;
   }
@@ -510,17 +641,15 @@
   }
   function show(step) {
     cursor = step;
-    if (step && !practicing && !free) revealed = true;
     const tmp = position(fig.fen);
     $("moves").replaceChildren();
-    if (!practicing) button($("moves"), "原图", () => { go(0); focusBoard(); }, step === 0 ? "active" : "");
+    button($("moves"), "起点", () => { go(0); focusBoard(); }, step === 0 ? "active" : "");
     pos = position(fig.fen);
     line.forEach((u, i) => {
       const m = parseUci(u);
       const prefix = tmp.turn === "white" ? tmp.fullmoves + "." : i === 0 ? tmp.fullmoves + "..." : "";
-      const mark = free || practicing ? "" : fig.marks?.[branch]?.[i+1] || "";
-      if (practicing) $("moves").append(Object.assign(document.createElement("span"),{className:"record",textContent:prefix + makeSan(tmp,m)}));
-      else button($("moves"), prefix + makeSan(tmp, m) + mark, () => { go(i + 1); focusBoard(); }, step === i + 1 ? "active" : "");
+      const mark = revealed ? (preview?.path || paths[branch])[i].mark || "" : "";
+      button($("moves"), prefix + makeSan(tmp, m) + mark, () => { go(i + 1); focusBoard(); }, step === i + 1 ? "active" : "");
       tmp.play(m);
       if (i < step) pos.play(m);
     });
@@ -534,20 +663,20 @@
     board.set({fen, orientation, turnColor: pos.turn, check: pos.isCheck() ? pos.turn : false,
       lastMove: last ? [last.slice(0, 2), last.slice(2, 4)] : undefined,
       movable: {color: terminal ? undefined : pos.turn, dests: terminal ? new Map() : chessgroundDests(pos)}});
-    $("prev").disabled = step === 0;
-    $("next").disabled = step === line.length;
+    $("reset").disabled = $("prev").disabled = step === 0;
+    $("latest").disabled = $("next").disabled = step === line.length;
     $("play").disabled = !line.length;
     $("switch").disabled = step !== 0;
     explain();
-    const active = practicing ? $("moves").lastElementChild : $("moves").querySelector(".active");
+    const active = $("moves").querySelector(".active");
     if (active && !$("history").hidden) {
       const rect = active.getBoundingClientRect();
       const box = $("moves").getBoundingClientRect();
       if (rect.bottom > box.bottom || rect.top < box.top) $("moves").scrollTop += rect.top - box.top - 4;
     }
-    const shapes = revealed && !free && !step && lesson.squares ?
+    const shapes = revealed && !step && lesson.squares ?
       lesson.squares.split(" ").map(orig => ({orig,brush:"green"})) : [];
-    if (revealed && !free && id === 1 && index <= 1) {
+    if (revealed && id === 1 && index <= 1) {
       for (let r=4; r<=7; r++) {
         if (pos.board.get((r-1)*8)?.role !== "pawn") continue;
         const file = "abcdefgh"[8-r];
@@ -555,8 +684,8 @@
         corners.forEach((orig,k) => shapes.push({orig,dest:corners[(k+1)%4],brush:"green"}));
       }
     }
-    if (revealed && !free && step && id !== 1) {
-      const note = paths[branch][step-1].note;
+    if (revealed && step && id !== 1) {
+      const note = (preview?.path || paths[branch])[step-1].note;
       if (note.focus?.length) {
         shapes.length = 0;
         for (const orig of note.focus) shapes.push({orig,brush:note.error ? "red" : "green"});
@@ -564,16 +693,25 @@
     }
     board.setAutoShapes(shapes);
   }
-  function go(n) { if (practicing) return; stop(); feedback = ""; show(Math.min(line.length, Math.max(0,n))); }
+  function go(n) {
+    stop();
+    settle();
+    clearVerdict();
+    if (hintLevel || !practicing) feedback = tone = "";
+    hintLevel = 0;
+    show(Math.min(line.length,Math.max(0,n)));
+  }
   function play(u) {
     if (!pos.isLegal(parseUci(u))) return show(cursor);
     const prefix = [...line.slice(0,cursor),u];
     const matches = matching(prefix);
     if (practicing) return tryMove(u);
-    if (free && !revealed) return loadLine(prefix,cursor+1);
+    if (free) return loadLine(prefix,cursor+1);
     if (line[cursor] === u) return go(cursor+1);
     if (matches.length) return choosePath(matches[0],cursor+1);
-    feedback = "已转入自由试走。点「回到演示」可重新跟读。";
+    feedback = "已转入自由试走。点「逐步讲解」可回到书中路线。";
+    revealed = false;
+    preview = null;
     branch = 0;
     free = true;
     loadLine(prefix,cursor+1);
@@ -615,10 +753,11 @@
     alignPromotion();
   }
   window.setupBookBoard($("board"), board, direction => go(cursor + direction),
-    () => practicing || !!document.querySelector("dialog[open]"));
+    () => !!document.querySelector("dialog[open]"));
   $("prev").onclick = () => { go(cursor - 1); focusBoard(); };
   $("next").onclick = () => { go(cursor + 1); focusBoard(); };
-  $("reset").onclick = () => revealed ? choosePath(branch) : loadLine([],0);
+  $("reset").onclick = () => { go(0); focusBoard(); };
+  $("latest").onclick = () => { go(Infinity); focusBoard(); };
   $("flip").onclick = () => {
     orientation = orientation === "white" ? "black" : "white";
     board.set({orientation});
@@ -627,14 +766,13 @@
   $("play").onclick = () => {
     focusBoard();
     if (timer) return stop();
-    feedback = "";
-    if (cursor === line.length) show(0);
+    go(cursor === line.length ? 0 : cursor);
     text("play", "Ⅱ");
     $("play").setAttribute("aria-label", "暂停回放");
     timer = setInterval(() => {
       show(cursor + 1);
       if (cursor === line.length) stop();
-    }, 5400);
+    }, practicing || free ? 950 : 4800);
   };
   $("copy").onclick = async () => {
     const fen = makeFen(pos.toSetup());
@@ -645,7 +783,7 @@
     const f = $("filter").value;
     const done = Object.keys(saved.done).length;
     document.querySelector("progress").value = done;
-    text("progress", "已读 " + done + " / 100　·　收藏 " + Object.keys(saved.star).length + " 课");
+    text("progress", "已读 " + done + " / 100　·　收藏 " + Object.keys(saved.star).length + " 课　·　已解答 " + Object.keys(saved.solved).length + " 题");
     const box = $("contents");
     box.replaceChildren();
     for (const [ch, name] of Object.entries(chapters)) {
@@ -686,11 +824,11 @@
     $("target").value = "";
   };
   document.addEventListener("keydown", e => {
-    if (practicing || e.target.matches("input, select") || document.querySelector("dialog[open]") || e.metaKey || e.altKey || e.ctrlKey) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      go(cursor + (e.key === "ArrowRight" ? 1 : -1));
-      focusBoard();
-    }
+    if (e.target.matches("input, select, textarea, [contenteditable]") || document.querySelector("dialog[open]") || e.metaKey || e.altKey || e.ctrlKey) return;
+    const actions = {ArrowLeft:"prev", ArrowRight:"next", ArrowUp:"reset", ArrowDown:"latest", Home:"reset", End:"latest", f:"flip"};
+    if (!Object.hasOwn(actions,e.key)) return;
+    e.preventDefault();
+    $(actions[e.key]).click();
   });
   const query = new URLSearchParams(location.protocol === "file:" ? location.hash.slice(1) : location.search);
   openBook(Number(query.get("n") || saved.last), query.has("n") ? Number(query.get("fig") || 1)-1 : saved.example);

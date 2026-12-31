@@ -12,21 +12,18 @@ header{border-bottom:1px solid var(--border);background:var(--bg-card)}
 .brand img{border-radius:50%}
 .book{border-left:1px solid var(--border);padding-left:20px;font-weight:600}
 .book small{background:var(--mint);color:var(--green);padding:3px 6px;border-radius:4px}
-#open{margin-left:auto}#open b{margin-right:5px}
-main{max-width:1140px;margin:clamp(18px,4vh,46px) auto;padding:0 32px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(26px,4vw,68px);align-items:start}
-.desk{width:100%;max-width:max(400px,calc(100svh - 222px));position:sticky;top:12px;margin:0 auto}
+#open{margin-left:0}#open b{margin-right:5px}
+main{max-width:1140px;margin:clamp(16px,3vh,36px) auto;padding:0 32px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(26px,4vw,68px);align-items:start}
+.desk{width:100%;max-width:max(380px,calc(100svh - 226px));position:sticky;top:12px;margin:0 auto}
 .boardtop{padding:0 2px 10px;flex-wrap:wrap}
-.coordinate-option{display:flex;align-items:center;gap:5px;margin-left:auto;padding:5px 0;font-size:14px;color:var(--muted);cursor:pointer}
-.coordinate-option input{width:15px;height:15px;padding:0;margin:0;accent-color:var(--green)}
 #turn{display:flex;gap:9px;align-items:center}
 #turn:before{content:'';background:white;border:1px solid #4c4c46;border-radius:50%;width:14px;height:14px}
 #turn.black:before{background:#272c28}
 #flip,#chapter,#star,#done,#close{border-color:transparent;background:none;padding:5px;color:var(--muted)}
-.frame{padding:6px;border-radius:9px;background:#564235;box-shadow:0 7px 17px #4b2e1420}
+.frame{padding:6px;border-radius:8px;background:var(--rim);box-shadow:0 7px 17px #4b2e1420}
 #board{width:100%;aspect-ratio:1}
-.controls{margin-top:14px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.4fr;gap:5px}
+.controls{margin-top:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .controls button{padding:0;min-height:42px;font:600 15px system-ui}
-#prev,#next{font:26px/1 system-ui}
 #copy{font-size:12px}
 article,dialog{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:clamp(20px,2.5vw,36px);box-shadow:var(--shadow-sm)}
 #chapter{color:var(--green);padding-left:0;font-weight:700}
@@ -38,10 +35,8 @@ h1,h2{font-family:var(--font-serif);margin:0;line-height:1.42;text-wrap:pretty}
 button.primary,#forward,#contents button.active{background:var(--green);color:white;border-color:var(--green)}
 button.primary:hover,#forward:hover,#contents button.active:hover{background:#28685a;color:white}
 small,footer,.pages{color:var(--muted);font-size:12px}
-#history,details{border-top:1px solid var(--border);padding:14px 0}
-#moves{gap:3px;margin-bottom:0}
-#moves button{padding:6px;font-size:13px;border-color:transparent}
-#moves button.active{background:#f3dfc7;color:#733e12}
+details{border-top:1px solid var(--border);padding:14px 0}
+#moves button{padding:6px;font-size:15px;border-color:transparent}
 summary{cursor:pointer;font-weight:600;font-size:14px}
 details p{margin-bottom:0}
 .pages{margin:5px 0 10px}
@@ -75,7 +70,6 @@ input{width:75px}
  main{max-width:540px;display:flex;flex-direction:column;margin:10px auto;gap:14px;padding:0 12px}
  .desk{position:static;max-width:min(100%,54svh)}
  .boardtop{padding-bottom:5px}
- .frame{padding:4px}
  article{width:100%}
  .controls{margin-top:9px}.controls button{min-height:36px}
  #status{margin:9px 0}
@@ -95,7 +89,6 @@ input{width:75px}
  nav button{padding:8px}
 }
 #contents button.done::before{content:"✓ ";font-size:11px}
-#switch:not([hidden]) + .coordinate-option{margin-left:0}
 #switch{margin-left:auto;font-size:13px;padding:5px 11px}
 #hint{margin:0 0 15px;color:var(--green);font-weight:600}
 
@@ -112,18 +105,11 @@ article{min-width:0;padding:14px clamp(16px,1.9vw,26px) 18px}
 #star{font:22px/1 var(--font-sans);padding:5px;width:35px}
 #english{font:italic 15px/1.4 Georgia,serif;color:var(--muted);text-align:right}
 #lessonNote .row{margin-top:8px;flex-wrap:wrap}
-#lessonNote #topic{font-size:16px}
-#lessonNote #question{font-size:15px}
 #topics:not([hidden]){margin-bottom:15px}
-#modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
-#modes button{flex:1;min-height:39px;white-space:nowrap;padding:7px 9px}
-#explore{color:var(--muted);font-weight:500}
-#study.reading #modes{border-top:1px solid var(--border);margin:0;padding:13px 0}
 @media(max-width:960px){
  .lessonHeading,.lessonHeading h1{gap:6px}
  .lessonHeading h1{font-size:17px}
  #list,#number{font-size:12px}
- #modes button{font-size:13px;padding:6px}
 }
 #topics,#branches{display:grid;gap:4px;max-height:290px;overflow:auto;margin:8px 0}
 #topics button,#branches button{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 12px}
@@ -132,16 +118,12 @@ article{min-width:0;padding:14px clamp(16px,1.9vw,26px) 18px}
 #topic{font-size:21px;color:var(--green)}
 #figure{white-space:nowrap}
 #question,#lead,#guide{font-size:16px;line-height:1.8;color:#373a32;margin:9px 0 16px}
-.note{background:#edf3eb;border-radius:2px 10px 10px 2px;border-left:3px solid #6c9580;padding:12px 16px;margin:0 0 15px}
+.note{margin:0 0 15px}
 .note strong{color:var(--green);font-size:14px}
 .note #guide,.note #hint{margin:4px 0 0;font-size:15px}
-#coach{font-size:15px;line-height:1.65;margin:12px auto 0;padding:10px 14px;border-radius:8px;background:#ece9df;color:#4d493d}
-#coach b{font:650 15px var(--font-mono);margin-right:9px;color:var(--green)}
-#history{border-top:none;padding-top:0}
-#moves{max-height:165px;overflow:auto;margin:6px 0 10px}
-#moves button{font-size:14px}
+#coach{font-size:15px;line-height:1.65;margin:0;padding:10px 14px;border-radius:8px;background:#ece9df;color:#4d493d}
+#moves{gap:3px;max-height:165px;overflow:auto;margin:6px 0 10px}
 #notation{display:block;margin:0 0 12px}
-#playback button{min-width:110px}
 #compare summary{color:var(--green)}
 #compare p{font-size:13px;margin:6px 0}
 #branches b{font:600 14px var(--font-mono);min-width:94px}
@@ -231,49 +213,105 @@ nav button{min-height:42px;min-width:105px}
 #verdict.good::before{inset:23% 16% 31% 18%;background:none;border:solid currentColor;
   border-width:0 0 4px 4px;transform:rotate(-45deg)}
 #verdict.good::after{display:none}
-#solveBar{display:flex;gap:6px;align-items:center;margin-top:12px}
-#solveBar button{font-size:13px;padding:8px 12px}
-#objective{margin-right:auto;color:var(--green);font-size:14px}
-#clue{color:var(--green);background:#f4f9f4}
 #task{margin:0 0 14px;padding:12px 15px;background:#edf3eb;color:var(--green);border-radius:10px}
-#taskTitle{font-size:15px}
-#taskNote{font-size:14px;line-height:1.6;margin-top:3px}
+#taskTitle{font-size:15px;line-height:1.5}
+#taskNote{font-size:15px;line-height:1.6;margin-top:3px}
 #task[data-tone=wrong],#coach[data-tone=wrong]{background:#fce9e5;color:#9d2927}
 #task[data-tone=right],#coach[data-tone=right]{background:#dfeee1;color:#17583d}
 #coach[data-tone=hint]{background:#faedce;color:#765000}
-#nextPuzzle{background:var(--green);color:white}
-#moves .record{font:600 14px var(--font-mono);padding:3px 6px}
-#moves .record:last-child{background:var(--mint);color:var(--green);border-radius:5px}
 #myCount{white-space:nowrap}
-@media(max-width:700px){
- #solveBar{gap:4px;margin-top:8px}
- #solveBar button{padding:7px 9px}
- #objective{font-size:13px}
-}
-@media(max-width:360px){
- #solveBar button{padding:6px}
- #objective{font-size:12px}
-}
-
 /* Keep longer explanations in the reading pane and the current move beside the board. */
-#reasonTitle{font:650 17px/1.5 var(--font-sans);color:var(--green)}
-#assessment{font-size:12px;color:var(--green);font-weight:600;white-space:nowrap}
-#evidence{border-top:1px solid #194e432a;margin-top:9px;padding-top:9px;font-size:14px;line-height:1.7;color:#45534a}
-#evidence b{font:600 14px/1.6 var(--font-mono);color:var(--green)}
-#explanation.error .note{background:#fcf0e9;border-left-color:#c57a59}
+#reasonTitle{font:650 19px/1.5 var(--font-sans);color:var(--green)}
+#assessment{font-size:14px;color:var(--green);font-weight:600;white-space:nowrap}
 #explanation.error #assessment{color:#a3381b}
-#explanation #guide{margin-top:7px;font-size:17px;line-height:1.8}
 #coach{overflow-wrap:anywhere}
 #branches button span{font-size:14px}
 #branches button b{min-width:78px}
-@media(max-width:960px){#reasonTitle{font-size:15px}#explanation #guide{font-size:16px}}
-#evidence button{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0;color:var(--green);font-size:13px}
 
-.frame {--coord-color:#fff1da; --frame-inset:12px; padding:6px 6px 18px}
-body[data-coords="outside"] .frame {--frame-inset:30px; padding-left:24px}
+/* Use the full board as the pattern box, including on fractional CSS pixels. */
+[data-board-theme="walnut"],[data-theme="walnut"] {--light:#f0d9b5;--dark:#b58863;--rim:#62452f}
+[data-board-theme="sage"],[data-theme="sage"] {--light:#eeeed2;--dark:#779976;--rim:#385a48}
+[data-board-theme="blue"],[data-theme="blue"] {--light:#e0e9ed;--dark:#829fb4;--rim:#344e62}
+[data-board-theme="brown"],[data-theme="brown"] {--light:#f1ddbb;--dark:#bdaa8f;--rim:#594635}
+#board cg-board,.themes i,#settings i {
+  background:conic-gradient(var(--dark) 25%,var(--light) 0 50%,var(--dark) 0 75%,var(--light) 0) 0 0 / 25% 25%;
+}
+.frame {--coord-color:#fff8e9;--frame-inset:12px}
+body[data-coords="outside"] .frame {--frame-inset:30px;padding:6px 6px 24px 24px}
+body:not([data-coords="outside"]) .surface .resize-board {top:calc(100% + 6px);right:-10px;height:13px;color:var(--muted)}
 main.manual-board .desk {max-width:none}
 main.manual-board .frame {width:min(100%,calc(var(--board-size) + var(--frame-inset))); margin-inline:auto}
 main.manual-board .surface {max-width:var(--board-size); margin-inline:auto}
 @media (min-width:701px), (orientation:landscape) and (min-width:586px) {
   main.manual-board.split-board {grid-template-columns:var(--board-column) minmax(0,1fr)}
 }
+#settings{margin-left:auto;display:flex;align-items:center;gap:8px}
+#settings i,.themes i{display:block;width:20px;height:20px;border-radius:4px;background-size:50% 50%}
+#preferences{width:min(400px,94vw);padding:20px}
+#preferences h2{font-size:20px}
+#preferences .row:not(:first-child){padding:14px 0 0;border-top:1px solid var(--border);margin-top:14px;font-size:15px}
+#preferences #toggle-coordinates{padding:6px 12px;font-size:14px}
+#board-size{flex:1;accent-color:var(--green);padding:0}
+#closePrefs{font-size:23px;border:0;padding:0 6px}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.themes button{padding:7px 3px;font-size:13px}
+.themes i{width:42px;height:42px;margin:0 auto 5px}
+.controls svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round;width:23px;height:23px}
+.controls button{color:var(--green);border-color:var(--border)}
+.shortcuts{display:flex;align-items:center;gap:16px;margin-top:8px;color:var(--muted);font-size:13px}
+#copy{margin-left:auto;background:none;border:none;padding:3px;color:var(--green)}
+#tips{display:none}
+#modes{display:flex;border-bottom:1px solid var(--border);margin:0 0 18px}
+#modes button{flex:1;min-height:39px;white-space:nowrap;border:0;border-bottom:3px solid transparent;background:none;border-radius:0;font-size:15px;color:var(--muted);padding:8px}
+#modes button[aria-pressed=true]{color:var(--green);font-weight:700;border-color:var(--green)}
+#modes button:hover{background:#f2f4ee}
+#taskNote,#question,#guide,#evidence p{overflow-wrap:anywhere;text-wrap:pretty}
+#solveBar{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 18px;gap:9px}
+#solveBar button{flex:1;min-width:60px;white-space:nowrap;font-size:14px;padding:8px 6px}
+#clue{background:var(--green);color:white;border-color:var(--green)}
+#clue:hover{background:#28685a}
+#history{padding:0 0 8px}
+#history b{font-size:14px}
+#moves button.active{background:var(--green);color:white}
+#explanation{margin:15px 0 20px}
+#explanation .row{flex-wrap:wrap;gap:6px}
+#explanation #guide{margin-top:7px;font-size:18px;line-height:1.85;color:#212f28}
+#evidence{font-size:14px;line-height:1.7;color:#45534a;padding:10px 14px;margin-top:12px;background:#f3f1e9;border:0;border-radius:8px}
+#evidence button{color:var(--green);font:650 15px/1.5 var(--font-mono);padding:4px 8px;margin:5px 5px 0 0;border:1px solid #d5dfd7;text-decoration:none;background:#fffefa}
+#evidence button:hover{background:var(--mint)}
+#evidence p{font-size:16px;color:#363d35;line-height:1.75;margin:7px 0 0}
+#evidence small{font-size:14px;color:#864228}
+#advance{margin-left:auto;flex:1}
+#return{padding-right:12px}
+#lessonNote p{font-size:16px}
+@media(max-width:900px){
+ .shortcuts{font-size:12px;gap:6px}
+ #modes button{padding:6px 3px;font-size:14px}
+ .bar{gap:8px}
+ .book small{display:none}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:585px){
+ .shortcuts{display:none}
+ #tips:not([hidden]){display:flex}
+ .bar button{font-size:13px;padding:7px}
+ .brand{font-size:16px}
+ #settings i{width:16px;height:16px}
+ .desk{max-width:min(100%,58svh)}
+ .lessonHeading{margin-bottom:5px}
+ #modes{margin-bottom:12px}
+ #explanation #guide{font-size:17px}
+ .controls{margin-top:13px}
+}
+@media(max-width:370px){
+ .bar{gap:4px;padding-inline:7px}
+ .brand img,#open b{display:none}
+}
+@media(orientation:landscape) and (max-height:560px) and (min-width:586px){
+ .shortcuts{display:none}
+ .controls{margin-top:10px}
+}
+/* Chessground rounds its board down to a multiple of eight device pixels. */
+#board cg-container{inset:0;margin:auto}
+body[data-board-theme="blue"] .cg-wrap coords.squares .coord-light{color:#2d506b}
+#task[data-tone=hint]{background:#fbf1df;color:#654617}
+@media(max-width:960px){#solveBar{gap:5px}#solveBar button{font-size:13px;padding-inline:3px}}
