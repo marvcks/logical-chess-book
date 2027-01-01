@@ -36,7 +36,7 @@
     theme(b.dataset.theme);
     try { localStorage.setItem(themeKey, b.dataset.theme); } catch {}
   };
-  $("settings").onclick = () => { stop(); $("preferences").showModal(); };
+  $("settings").onclick = () => $("preferences").showModal();
   $("closePrefs").onclick = () => $("preferences").close();
   $("preferences").onclick = e => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -49,7 +49,7 @@
     drawable: {enabled: true, visible: true}
   });
   const position = fen => Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
-  let page, fig, index, startFen, line, cursor, timer, pos, trial, analyzing = false;
+  let page, fig, index, startFen, line, cursor, pos, trial, showLines = false;
   let orientation = "white", generation = 0;
   const nearest = p => pages.findLast(a => a.p <= p) || pages[0];
   const figure = n => figs[n - 1];
@@ -66,31 +66,63 @@
     marks();
     save();
   };
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    text("play","▶");
+  const bar = $("eval-bar");
+  function setBar(description, score = "", percent = null) {
+    bar.title = description;
+    bar.setAttribute("aria-label", description);
+    bar.classList.toggle("pending", percent === null);
+    bar.classList.toggle("black-ahead", percent !== null && percent < 50);
+    if (percent !== null) $("eval-white").style.height = percent + "%";
+    text("eval-score",score);
   }
+  function updateBar({scoreCp, mate, mateWinner, depth}) {
+    // BrowserStockfish reports centipawns and mate distances from White's perspective.
+    const side = scoreCp < 0 ? "黑方" : "白方";
+    if (mate === 0) {
+      const white = mateWinner === "white";
+      return setBar(white ? "白方胜" : "黑方胜","胜",white ? 100 : 0);
+    }
+    if (mate !== null) {
+      return setBar(side + "可在 " + Math.abs(mate) + " 步内将死对手","M" + Math.abs(mate),mate > 0 ? 98 : 2);
+    }
+    const pct = Math.max(4,Math.min(96,100 / (1 + Math.exp(-.0038 * scoreCp))));
+    const value = Math.abs(scoreCp) / 100;
+    const label = value < 10 ? value.toFixed(1) : String(Math.round(value));
+    const info = scoreCp ? side + "占优 " + value.toFixed(2) : "均势";
+    setBar(depth ? "Stockfish 18 · " + info + " · 深度 " + depth : "和棋",label,pct);
+  }
+  let lastFen, lastShowLines;
   function engine(fen) {
+    bar.classList.toggle("flipped", orientation === "black");
+    // Flipping a board should keep the current score and any search in progress.
+    if (fen === lastFen && showLines === lastShowLines) return;
+    lastFen = fen;
+    lastShowLines = showLines;
     const target = $("evaluation"), token = ++generation;
     BrowserStockfish.stop();
-    target.hidden = !analyzing || !pos;
-    if (target.hidden) return;
-    target.textContent = "Stockfish 18 加载中…";
-    BrowserStockfish.analyze(fen,16,3,result => {
+    target.hidden = !showLines || !pos;
+    if (!pos) return setBar("示意图无法评估");
+    setBar("Stockfish 18 正在评估…");
+    if (showLines) target.textContent = "Stockfish 18 加载中…";
+    BrowserStockfish.analyze(fen,showLines ? 16 : 14,showLines ? 3 : 1,result => {
       if (generation !== token) return;
+      updateBar(result);
+      if (!showLines) return;
       target.textContent = result.lines.length ? "深度 " + result.depth + " " : "已终局";
       for (const row of result.lines) {
         const score = row.mate === null ? (row.scoreCp/100).toFixed(2) : "#" + row.mate;
         button(target, score + " " + row.pv[0].san, () => play(row.pv[0].uci));
       }
     }).then(result => {
-      if (!result && generation === token) target.textContent = "引擎未能启动，请通过网站打开。";
+      if (!result && generation === token) {
+        setBar("引擎未能启动","—");
+        target.textContent = "引擎未能启动，请通过网站打开。";
+      }
     });
   }
   $("switch").onclick = () => {
-    analyzing = !analyzing;
-    pressed("switch",analyzing);
+    showLines = !showLines;
+    pressed("switch",showLines);
     show(cursor);
   };
   function show(step) {
@@ -105,7 +137,7 @@
       const m = parseUci(u);
       const prefix = tmp.turn === "white" ? tmp.fullmoves + "." : i === 0 ? tmp.fullmoves + "..." : "";
       const name = prefix + makeSan(tmp,m);
-      button(moves,name,() => go(i+1),i+1===cursor ? "active":"");
+      button(moves,name,() => show(i+1),i+1===cursor ? "active":"");
       if (i+1===cursor) label = name;
       tmp.play(m);
       if (i<cursor) pos.play(m);
@@ -132,9 +164,6 @@
       b.style.gridArea = orientation==="white" ? "4 / "+(3+i) : "5 / "+(6-i);
       mark.append(b);
     });
-    $("prev").disabled = $("reset").disabled = !cursor;
-    $("next").disabled = $("latest").disabled = cursor===line.length;
-    $("play").disabled = !line.length;
     $("prior").disabled = fig ? fig.id===1 : page.p<=17;
     $("following").disabled = fig ? fig.id===figs.length : page.p>=315;
     text("caption",trial ? "自由试走" : fig ? "图 " + fig.no + " · " + fig.title : "起始局面");
@@ -144,7 +173,6 @@
     }
     engine(fen);
   }
-  function go(n) { stop(); show(n); }
   function select(id, step=0, diagram=null) {
     const data = lines[id];
     trial = null;
@@ -152,10 +180,9 @@
     fig = diagram || figure(data?.fig);
     startFen = data?.fen || fig?.fen || initial;
     line = data?.m || [];
-    go(step);
+    show(step);
   }
   function play(u) {
-    stop();
     if (!pos || !pos.isLegal(parseUci(u))) return show(cursor);
     if (line[cursor]===u) return show(cursor+1);
     if (!trial) trial={line,cursor};
@@ -166,18 +193,8 @@
     const restore = trial;
     trial = null;
     line = restore.line;
-    go(restore.cursor);
+    show(restore.cursor);
   };
-  $("play").onclick = () => {
-    if (timer) return stop();
-    if (cursor===line.length) show(0);
-    text("play","Ⅱ");
-    timer=setInterval(() => {
-      show(cursor+1);
-      if (cursor===line.length) stop();
-    },1150);
-  };
-  const focusBoard = () => $("board").focus({preventScroll:true});
   $("board").tabIndex=0;
   const promotion = $("promote");
   function alignPromotion() {
@@ -198,7 +215,6 @@
     }
   };
   function move(from, to) {
-    stop();
     const u = from + to;
     if (!pos.isLegal(parseUci(u + "q"))) return play(u);
 
@@ -215,12 +231,8 @@
     promotion.showModal();
     alignPromotion();
   }
-  window.setupBookBoard($("board"), board, direction => go(cursor + direction),
+  window.setupBookBoard($("board"), board, direction => show(cursor + direction),
     () => !!document.querySelector("dialog[open]"));
-  $("prev").onclick = () => { go(cursor - 1); focusBoard(); };
-  $("next").onclick = () => { go(cursor + 1); focusBoard(); };
-  $("reset").onclick = () => { go(0); focusBoard(); };
-  $("latest").onclick = () => { go(Infinity); focusBoard(); };
   $("flip").onclick = () => {
     orientation = orientation==="white" ? "black":"white";
     show(cursor);
@@ -328,7 +340,6 @@
     b.append(small);
   }
   function contents() {
-    stop();
     $("target").value="";
     text("progress","已读 "+Object.keys(saved.done).length+" 页");
     list.replaceChildren();
@@ -371,7 +382,14 @@
   window.onpopstate=route;
   document.addEventListener("keydown",e=>{
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
-    const id=({ArrowLeft:"prev",ArrowRight:"next",ArrowUp:"reset",ArrowDown:"latest",f:"flip",PageDown:"forward",PageUp:"back"})[e.key];
+    const step = ({ArrowLeft:cursor-1, ArrowRight:cursor+1, ArrowUp:0, ArrowDown:line.length})[e.key];
+    if (step !== undefined) {
+      e.preventDefault();
+      show(step);
+      $("board").focus({preventScroll:true});
+      return;
+    }
+    const id=({f:"flip",PageDown:"forward",PageUp:"back"})[e.key];
     if (id) { e.preventDefault(); $(id).click(); }
   });
   route();

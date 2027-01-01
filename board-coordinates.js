@@ -80,8 +80,9 @@ window.setupBookBoard = function (board, ground, step, blocked) {
     const gap = parseFloat(css.columnGap);
     const room = stacked ? usable : usable - gap - Math.min(small ? 300 : 410, usable * .47);
     const side = mode.value === "outside" ? 18 : 0;
-    const bar = reader && document.getElementById("eval-bar-wrap").offsetWidth ? 28 : 0;
-    const border = side + (reader ? (small && !stacked ? 20 : 26) + bar : 0);
+    const bar = reader ? (document.getElementById("eval-bar-wrap").offsetWidth ? 28 : 0)
+      : parseFloat(css.getPropertyValue("--eval-space")) || 0;
+    const border = side + bar + (reader ? (small && !stacked ? 20 : 26) : 0);
     // Short landscape screens put navigation directly below the board.
     const landscapeChrome = innerHeight <= 360 ? 123 : 176;
     const overhead = reader ? (small && !stacked ? landscapeChrome : 236) : (innerHeight < 560 ? 120 : 205);

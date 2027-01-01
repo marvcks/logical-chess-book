@@ -1,6 +1,30 @@
 html {scroll-behavior:auto}
-main {max-width:1250px;gap:clamp(20px,3vw,42px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
-.desk {max-width: max(300px,calc(100svh - 295px))}
+main {--eval-space:30px;max-width:1250px;gap:clamp(20px,3vw,42px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.desk {max-width: max(300px,calc(100svh - 230px))}
+.frame {--frame-inset:var(--eval-space);padding-left:var(--frame-inset)}
+body[data-coords="outside"] .frame {--frame-inset:calc(var(--eval-space) + 18px);padding-left:var(--frame-inset)}
+#eval-bar {
+ position:absolute;top:0;bottom:0;left:calc(-1 * var(--frame-inset));width:calc(var(--eval-space) - 7px);
+ background:#302e2b;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;
+ justify-content:flex-end;user-select:none;font:700 11px/1.1 system-ui;font-variant-numeric:tabular-nums
+}
+#eval-white {background:#fffef9;transition:height .25s ease-out}
+#eval-bar::after {
+ content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #372f222b;
+ background:linear-gradient(transparent calc(50% - .5px),#928c80 0 calc(50% + .5px),transparent 0)
+}
+#eval-score {position:absolute;inset-inline:0;bottom:5px;text-align:center;color:#302e2b;letter-spacing:-.04em}
+#eval-bar.black-ahead #eval-score {color:#fffef9}
+#eval-bar.flipped {justify-content:flex-start}
+#eval-bar.black-ahead:not(.flipped) #eval-score,#eval-bar.flipped:not(.black-ahead) #eval-score {top:5px;bottom:auto}
+#eval-bar.pending {background:#e6e1d7}
+#eval-bar.pending::after {background:none}
+#eval-bar.pending #eval-white {visibility:hidden}
+@media(max-width:900px){
+ main {--eval-space:24px}
+ #eval-bar {width:19px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#eval-white {transition:none}}
 #route {margin:8px 0;gap:6px}
 #route button,#folio button,#manual button {font-size:13px;padding:5px 8px;white-space:nowrap}
 #caption {font-size:14px;font-weight:600;text-align:center;overflow-wrap:anywhere}
@@ -35,12 +59,9 @@ main {max-width:1250px;gap:clamp(20px,3vw,42px);grid-template-columns:minmax(0,1
 @media(max-width:700px) and (orientation:portrait),(max-width:585px){
  main{margin-top:0;gap:0}
  .desk,main.manual-board .desk{position:sticky;top:0;z-index:10;width:100%;max-width:none;background:#f6f3ec;padding:5px 0}
- .boardtop,.controls,#route,.frame,#moves,#manual,#evaluation {max-width:min(100%,max(220px,40svh));margin-inline:auto}
+ .boardtop,#route,.frame,#moves,#manual,#evaluation {max-width:min(100%,max(220px,40svh));margin-inline:auto}
  .boardtop{font-size:13px;padding:0 0 4px}
  .boardtop button,#route button{font-size:12px;padding:3px 6px}
- .controls {margin-top:6px}
- .controls button{min-height:31px}
- .controls svg {height:18px}
  #route{margin-block:4px 0}
  #moves{display:none}
  #caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
