@@ -49,7 +49,11 @@
     drawable: {enabled: true, visible: true}
   });
   const position = fen => Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
-  let page, fig, index, startFen, line, cursor, pos, trial, showLines = false;
+  let page, fig, index, startFen, line, cursor, pos, trial, showLines = true;
+  const engineKey = "my-system.engine";
+  try { showLines = localStorage.getItem(engineKey) !== "off"; } catch {}
+  pressed("switch",showLines);
+  board.state.drawable.brushes.engine = {key:"engine",color:"#008450",opacity:.9,lineWidth:13};
   let orientation = "white", generation = 0;
   const nearest = p => pages.findLast(a => a.p <= p) || pages[0];
   const figure = n => figs[n - 1];
@@ -91,39 +95,103 @@
     const info = scoreCp ? side + "占优 " + value.toFixed(2) : "均势";
     setBar(depth ? "Stockfish 18 · " + info + " · 深度 " + depth : "和棋",label,pct);
   }
-  let lastFen, lastShowLines;
+  const target = $("evaluation");
+  const evaluations = new Map();
+  let lastFen, lastShowLines, timeout, currentEval;
+
+  function bookEvaluation(fen) {
+    const entry = window.SYSTEM_EVALS?.[fen];
+    if (!entry || !pos) return;
+    const [uci,score,depth] = entry, move = parseUci(uci);
+    if (!move || !pos.isLegal(move)) return;
+    const mate = typeof score === "string" ? Number(score.slice(1)) : null;
+    const scoreCp = mate === null ? score : Math.sign(mate)*10000;
+    return {depth,scoreCp,mate,book:true,
+      lines:[{scoreCp,mate,pv:[{uci,san:makeSan(pos,move)}]}]};
+  }
+  function arrow(uci) {
+    board.setAutoShapes(uci ? [{orig:uci.slice(0,2),dest:uci.slice(2,4),brush:"engine"}] : []);
+  }
+  function display(result) {
+    currentEval = result;
+    const best = result.lines[0]?.pv[0].uci;
+    updateBar(result);
+    target.replaceChildren();
+    arrow(showLines && best);
+    if (!showLines) return;
+    target.textContent = best ? (result.book ? "预评估 " : "") + "深度 " + result.depth + " " : "已终局";
+    for (const row of result.lines) {
+      const {uci,san} = row.pv[0];
+      const score = row.mate === null ? (row.scoreCp/100).toFixed(2) : "#" + row.mate;
+      const b = button(target,score + " " + san,() => play(uci),uci === best ? "best" : "");
+      b.onmousemove = b.onfocus = () => arrow(uci);
+      b.onmouseleave = b.onblur = () => arrow(best);
+    }
+  }
+  // The book data can arrive before or after the live worker starts.
+  $("book-evals").addEventListener("load", () => {
+    const result = bookEvaluation(lastFen);
+    if (!result || (currentEval && currentEval.depth >= result.depth)) return;
+    const retry = target.querySelector(".retry");
+    display(result);
+    if (retry) target.append(retry);
+  });
   function engine(fen) {
     bar.classList.toggle("flipped", orientation === "black");
-    // Flipping a board should keep the current score and any search in progress.
     if (fen === lastFen && showLines === lastShowLines) return;
     lastFen = fen;
     lastShowLines = showLines;
-    const target = $("evaluation"), token = ++generation;
+    const token = ++generation;
+    clearTimeout(timeout);
     BrowserStockfish.stop();
+    currentEval = null;
     target.hidden = !showLines || !pos;
+    target.replaceChildren();
+    arrow(null);
     if (!pos) return setBar("示意图无法评估");
-    setBar("Stockfish 18 正在评估…");
-    if (showLines) target.textContent = "Stockfish 18 加载中…";
-    BrowserStockfish.analyze(fen,showLines ? 16 : 14,showLines ? 3 : 1,result => {
+
+    const cached = evaluations.get(fen) || bookEvaluation(fen);
+    if (cached) {
+      display(cached);
+      if (cached.complete && (!showLines || cached.multi)) return;
+    } else {
+      setBar("Stockfish 18 正在评估…");
+      if (showLines) target.textContent = "正在分析…";
+    }
+    function unavailable() {
+      if (generation !== token || target.querySelector(".retry")) return;
+      clearTimeout(timeout);
+      if (!currentEval) {
+        setBar("实时引擎不可用","—");
+        target.replaceChildren();
+      }
+      const notice = document.createElement("small");
+      notice.className = "retry";
+      notice.textContent = "实时引擎未连接 ";
+      target.append(notice);
+      button(notice,"重试",() => {
+        BrowserStockfish.reset();
+        lastFen = null;
+        engine(fen);
+      });
+    }
+    // Leave a slow download running. A late update replaces the retry prompt.
+    timeout = setTimeout(unavailable,15000);
+    BrowserStockfish.analyze(fen,14,showLines ? 3 : 1,(result,complete) => {
       if (generation !== token) return;
-      updateBar(result);
-      if (!showLines) return;
-      target.textContent = result.lines.length ? "深度 " + result.depth + " " : "已终局";
-      for (const row of result.lines) {
-        const score = row.mate === null ? (row.scoreCp/100).toFixed(2) : "#" + row.mate;
-        button(target, score + " " + row.pv[0].san, () => play(row.pv[0].uci));
-      }
+      if (!complete && currentEval && result.depth < currentEval.depth) return;
+      clearTimeout(timeout);
+      evaluations.set(fen,{...result,complete,multi:showLines});
+      display(result);
     }).then(result => {
-      if (!result && generation === token) {
-        setBar("引擎未能启动","—");
-        target.textContent = "引擎未能启动，请通过网站打开。";
-      }
-    });
+      if (!result) unavailable();
+    },unavailable);
   }
   $("switch").onclick = () => {
     showLines = !showLines;
     pressed("switch",showLines);
-    show(cursor);
+    try { localStorage.setItem(engineKey,showLines ? "on" : "off"); } catch {}
+    engine(lastFen);
   };
   function show(step) {
     cursor = Math.min(Math.max(step,0),line.length);

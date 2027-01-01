@@ -904,7 +904,7 @@ window.initChessBookReader = function (requestedGameId) {
         renderEnginePanel(ev, !isFinal);
         renderShapes();
       });
-      if (!el.engineEnabled.checked) return;
+      if (!el.engineEnabled.checked || currentPositionInfo().fen !== fen || state.engineDepth !== depth) return;
       if (finalEv) {
         state.evalCache.set(liveKey, finalEv);
         if (currentPositionInfo().fen === fen) {

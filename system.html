@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="board-coordinates.css?v=board7">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
   <link rel="stylesheet" href="endgames.css?v=board7">
-  <link rel="stylesheet" href="system.css?v=2">
+  <link rel="stylesheet" href="system.css?v=3">
 </head>
 <body data-board-theme="walnut">
 <header><div class="bar">
@@ -22,7 +22,7 @@
 </div></header>
 <main>
   <section class="desk" aria-label="互动棋盘">
-    <div class="row boardtop"><strong id="turn"></strong><button id="switch" aria-pressed="false" aria-controls="evaluation" title="显示或隐藏引擎推荐着法">引擎</button>
+    <div class="row boardtop"><strong id="turn"></strong><button id="switch" aria-pressed="false" aria-controls="evaluation" title="显示或隐藏推荐箭头和候选着法">引擎</button>
       <button id="flip" title="翻转棋盘（F）">⇅ 翻转</button></div>
     <div class="frame">
       <div class="surface">
@@ -49,7 +49,7 @@
     <div id="prose"></div>
     <nav class="row"><button id="done"></button><button id="more" class="primary"></button></nav>
     <details><summary>阅读与版本说明</summary>
-    <p>点图题切换局面，点绿色着法摆盘，拖动棋子自由试走。方向键或棋盘滚轮逐步回看。左侧黑白条显示 Stockfish 的局面评估，分数标在占优一方。点「引擎」查看推荐着法。目录可按原书页码、图号或关键词检索，阅读进度和收藏保存在本机。</p>
+    <p>点图题切换局面，点绿色着法摆盘，拖动棋子自由试走。方向键或棋盘滚轮逐步回看。左侧黑白条显示 Stockfish 的局面评估，分数标在占优一方。绿色箭头指向引擎首选着法。点「引擎」可隐藏或显示箭头和候选着法。目录可按原书页码、图号或关键词检索，阅读进度和收藏保存在本机。</p>
     <p>阿伦·尼姆佐维奇著，据 Quality Chess 英文扫描本经 MinerU 识别后机器翻译，部分校订。第 285–299 页原件空白。图题为编者补充，附文无编号的图按顺序加注“附”。棋谱按可辨认片段校验，未能定位的着法保留为文字。部分轮走方、回合数及易位权据棋图和上下文推定，译文和记谱仍可能有误。</p>
     </details>
   </article>
@@ -82,7 +82,8 @@
 </dialog>
 <script src="board-coordinates.js?v=board8"></script>
 <script src="vendor/chess-bundle.js"></script>
-<script src="browser-engine.js"></script>
+<script src="browser-engine.js?v=3"></script>
+<script async id="book-evals" src="data/system-evals.js?v=1"></script>
 <script src="data/system.js?v=1"></script>
-<script src="system.js?v=2"></script>
+<script src="system.js?v=3"></script>
 </body></html>

@@ -20,8 +20,7 @@
 
       this.initPromise = null;
       this.activeJob = null;   // { id, fen, depth, multipv, turn, linesMap, onUpdate, resolve, lastEmit }
-      this.pendingJob = null;  // queued job waiting for `readyok` barrier
-      this.waitingReady = false;
+      this.pendingJob = null;  // newest request waiting for the old search to finish
       this.jobSeq = 0;
     }
 
@@ -57,16 +56,18 @@
           const worker = new Worker(WORKER_URL);
           this.worker = worker;
 
+          this.finishInit = resolve;
           let uciOk = false;
 
           worker.onerror = (err) => {
-            this.loading = false;
+            if (worker !== this.worker) return;
+            this.reset();
             this.failed = true;
             this._emitStatus("error", err && err.message ? err.message : "worker error");
-            resolve(false);
           };
 
           worker.onmessage = (evt) => {
+            if (worker !== this.worker) return;
             const line = typeof evt.data === "string" ? evt.data.trim() : "";
             if (!line) return;
 
@@ -80,13 +81,11 @@
                 worker.postMessage("setoption name Hash value 32");
                 worker.postMessage("isready");
               } else if (line === "readyok" && uciOk) {
+                this.finishInit = null;
                 this.ready = true;
                 this.loading = false;
                 this._emitStatus("ready", this.engineName);
                 resolve(true);
-                if (this.pendingJob) {
-                  this._startPendingJob();
-                }
               }
               return;
             }
@@ -106,15 +105,29 @@
       return this.initPromise;
     }
 
+    // A failed or stalled WASM download can be retried without reloading the book.
+    reset() {
+      this.worker?.terminate();
+      this.worker = null;
+      this.stop();
+      this.finishInit?.(false);
+      this.finishInit = null;
+      this.initPromise = null;
+      this.activeJob = null;
+      this.failed = this.ready = this.loading = false;
+    }
+
     stop() {
-      if (this.activeJob) {
+      this.jobSeq++;
+      // A UCI engine may reply readyok while still searching. Keep the old
+      // job until its bestmove arrives, so it cannot finish the next search.
+      if (this.activeJob && !this.activeJob.cancelled) {
         this.activeJob.cancelled = true;
-        this.activeJob = null;
+        this.activeJob.resolve(null);
+        this.worker?.postMessage("stop");
       }
+      this.pendingJob?.resolve(null);
       this.pendingJob = null;
-      if (this.worker && this.ready) {
-        this.worker.postMessage("stop");
-      }
     }
 
     analyze(fen, depth = 16, multipv = 3, onUpdate = null) {
@@ -144,7 +157,8 @@
         return Promise.resolve(ev);
       }
 
-      const jobId = ++this.jobSeq;
+      this.stop();
+      const jobId = this.jobSeq;
       // Cap depth slightly for single-threaded browser responsiveness
       const targetDepth = Math.max(10, Math.min(20, Number(depth) || 16));
       const targetMultiPv = Math.max(1, Math.min(3, Number(multipv) || 3));
@@ -169,26 +183,14 @@
           cancelled: false,
         };
 
-        if (this.activeJob) {
-          this.activeJob.cancelled = true;
-          this.activeJob = null;
-        }
-
         this.pendingJob = job;
-
-        // Use stop + isready barrier so zero stale info lines leak from previous FEN
-        if (!this.waitingReady) {
-          this.waitingReady = true;
-          this.worker.postMessage("stop");
-          this.worker.postMessage("isready");
-        }
+        if (!this.activeJob) this._startPendingJob();
       });
     }
 
     _startPendingJob() {
       const job = this.pendingJob;
       this.pendingJob = null;
-      this.waitingReady = false;
       if (!job || job.id !== this.jobSeq) return;
 
       this.activeJob = job;
@@ -198,17 +200,15 @@
     }
 
     _handleUciLine(line) {
-      if (line === "readyok") {
-        if (this.pendingJob) {
+      const job = this.activeJob;
+      if (!job) return;
+      if (job.cancelled) {
+        if (line.startsWith("bestmove")) {
+          this.activeJob = null;
           this._startPendingJob();
-        } else {
-          this.waitingReady = false;
         }
         return;
       }
-
-      const job = this.activeJob;
-      if (!job || job.cancelled) return;
 
       if (line.startsWith("info ") && line.includes(" pv ")) {
         const parsed = this._parseInfoLine(line, job.fen, job.turn);

@@ -33,6 +33,9 @@ body[data-coords="outside"] .frame {--frame-inset:calc(var(--eval-space) + 18px)
 #manual {font-size:13px;color:var(--green)}
 #evaluation {display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;background:#ebe8dd;border-radius:7px;font:13px var(--font-mono)}
 #evaluation button {padding:4px;font:600 13px var(--font-mono)}
+#evaluation .best,#switch[aria-pressed="true"]:enabled {background:var(--green);color:white;border-color:var(--green)}
+#board .cg-shapes {opacity:.88}
+#evaluation small {font:12px var(--font-sans);color:var(--muted)}
 #folio {padding-block:8px 13px;border-bottom:1px solid var(--border)}
 #page {border:0;background:none;color:var(--muted)}
 #prose {padding:7px 0 20px;overflow-wrap:anywhere}
