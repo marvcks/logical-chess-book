@@ -352,8 +352,6 @@ kbd {
   align-self: flex-start;
   width: clamp(260px, 100vh - 340px, 444px);
   min-width: 0;
-  border-radius: 7px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 3px 14px rgba(34, 24, 14, 0.1);
 }
 
 /* Base the square on the final flex width, even while mobile Safari rotates. */
@@ -1923,10 +1921,8 @@ body.hide-inline-eval .move-eval-pill {
 .size-heading {display:flex; align-items:center; justify-content:space-between;}
 .size-heading .prefs-title {margin:0}
 #board-size {display:block; width:100%; accent-color:var(--accent); margin:8px 0 0; cursor:ew-resize}
-.board-shell {margin-bottom:18px}
-.board-shell cg-board {border-radius:7px; overflow:hidden}
-body[data-coords="outside"] .board-shell {margin-left:18px}
-.eval-bar-wrap {margin-bottom:18px}
+body[data-coords="outside"] .board-shell {margin:0 0 18px 18px}
+body[data-coords="outside"] .eval-bar-wrap {margin-bottom:18px}
 .reader-workspace.manual-board .board-shell {width:var(--board-size); max-width:100%}
 .reader-workspace.manual-board .board-stage {max-width:none}
 @media (min-width:1025px), (min-width:480px) and (orientation:landscape) {

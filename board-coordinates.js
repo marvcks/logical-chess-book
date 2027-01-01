@@ -7,7 +7,6 @@ window.setupBookBoard = function (board, ground, step, blocked) {
   const slider = document.getElementById("board-size");
   const reset = document.getElementById("board-reset");
   const sizeKey = reader ? "chessbook.boardWidth" : "chessbook.endgameWidth";
-  // Start existing readers on the outside layout too, ignoring legacy display flags.
   const coordKey = "chessbook.coordinateMode.v2";
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const save = (key, value) => {
@@ -29,7 +28,7 @@ window.setupBookBoard = function (board, ground, step, blocked) {
   }
   function restore() {
     const saved = read(coordKey);
-    coordinates(saved === "squares" || saved === "off" ? saved : "outside");
+    coordinates(["outside", "squares", "off"].includes(saved) ? saved : "inside");
   }
   restore();
   mode.onchange = () => {
@@ -82,7 +81,7 @@ window.setupBookBoard = function (board, ground, step, blocked) {
     const room = stacked ? usable : usable - gap - Math.min(small ? 300 : 410, usable * .47);
     const side = mode.value === "outside" ? 18 : 0;
     const bar = reader && document.getElementById("eval-bar-wrap").offsetWidth ? 28 : 0;
-    const border = reader ? (small && !stacked ? 20 : 26) + bar + side : 12 + side;
+    const border = side + (reader ? (small && !stacked ? 20 : 26) + bar : 0);
     // Short landscape screens put navigation directly below the board.
     const landscapeChrome = innerHeight <= 360 ? 123 : 176;
     const overhead = reader ? (small && !stacked ? landscapeChrome : 236) : (innerHeight < 560 ? 120 : 205);

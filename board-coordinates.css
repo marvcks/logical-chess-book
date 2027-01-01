@@ -1,6 +1,18 @@
 /* Chessground emits one column per file and reorders it when the board flips. */
 .cg-wrap cg-container {
   container-type: inline-size;
+  inset: 0;
+  margin: auto;
+}
+
+/* Follow the actual board edges, including when Chessground rounds its size. */
+.cg-wrap cg-board {
+  border-radius: min(8px, 1.5cqw);
+  box-shadow: 0 2px 6px #30200e38, 0 1px 2px #30200e22;
+}
+
+.cg-wrap cg-board:not(:has(piece.dragging)) {
+  overflow: hidden;
 }
 
 .cg-wrap coords.squares {
@@ -63,13 +75,41 @@ body[data-coords="squares"] .cg-wrap cg-board piece {
 }
 .cg-wrap coords.ranks { top: 0; left: -18px; width: 18px; }
 .cg-wrap coords.files { bottom: -18px; left: 0; height: 18px; }
-body[data-coords="outside"] .cg-wrap coords:is(.files, .ranks) coord {
+.cg-wrap coords:is(.files, .ranks) coord {
   flex: 1 1 0;
   display: grid;
   place-items: center;
   transform: none;
-  color: var(--coord-color, #705b48);
+  color: #705b48;
 }
+
+/* The edge labels share the squares without moving or scaling the pieces. */
+body[data-coords="inside"] .cg-wrap coords {
+  z-index: 3;
+  font-size: clamp(7px, 2cqw, 14px);
+  font-weight: 700;
+  left: auto;
+  right: 0;
+}
+body[data-coords="inside"] .cg-wrap coords.ranks { width: 12.5%; }
+body[data-coords="inside"] .cg-wrap coords.files { bottom: 0; height: 12.5%; }
+body[data-coords="inside"] .cg-wrap coords.ranks coord {
+  place-items: start end;
+  padding: .5cqw .5cqw 0 0;
+}
+body[data-coords="inside"] .cg-wrap coords.files coord {
+  place-items: end start;
+  padding: 0 0 .45cqw .65cqw;
+}
+body[data-coords="inside"] .cg-wrap coords .coord-light {
+  color: var(--label-on-light, #946c50);
+}
+body[data-coords="inside"] .cg-wrap coords .coord-dark {
+  color: var(--light, #f0d9b5);
+}
+body[data-board-theme="sage"] { --label-on-light: #456944; --light: #eeeed2; }
+body[data-board-theme="blue"] { --label-on-light: #335873; }
+body[data-board-theme="brown"] { --label-on-light: #785c42; }
 #toggle-coordinates {
   background: var(--bg-card);
   color: var(--ink-secondary);
@@ -89,7 +129,7 @@ main button.resize-board {
   border: none;
   background: transparent;
   border-radius: 4px;
-  color: var(--coord-color, #816a54);
+  color: #816a54;
   cursor: nwse-resize;
   touch-action: none;
   z-index: 4;
@@ -102,6 +142,18 @@ main button.resize-board::after {
   height: 12px;
   margin: auto;
   background: linear-gradient(135deg, transparent 40%, currentColor 41% 50%, transparent 51% 65%, currentColor 66% 75%, transparent 76%);
+}
+body:not([data-coords="outside"]) main button.resize-board {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  width: clamp(12px, 3.5%, 16px);
+  height: clamp(12px, 3.5%, 16px);
+  color: #392c20;
+}
+body:not([data-coords="outside"]) main button.resize-board::after {
+  width: 60%;
+  height: 60%;
 }
 main button.resize-board:is(:hover, :focus-visible) {
   background: var(--bg-subtle);

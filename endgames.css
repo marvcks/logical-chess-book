@@ -20,7 +20,6 @@ main{max-width:1140px;margin:clamp(16px,3vh,36px) auto;padding:0 32px;display:gr
 #turn:before{content:'';background:white;border:1px solid #4c4c46;border-radius:50%;width:14px;height:14px}
 #turn.black:before{background:#272c28}
 #flip,#chapter,#star,#done,#close{border-color:transparent;background:none;padding:5px;color:var(--muted)}
-.frame{padding:6px;border-radius:8px;background:var(--rim);box-shadow:0 7px 17px #4b2e1420}
 #board{width:100%;aspect-ratio:1}
 .controls{margin-top:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .controls button{padding:0;min-height:42px;font:600 15px system-ui}
@@ -229,16 +228,15 @@ nav button{min-height:42px;min-width:105px}
 #branches button b{min-width:78px}
 
 /* Use the full board as the pattern box, including on fractional CSS pixels. */
-[data-board-theme="walnut"],[data-theme="walnut"] {--light:#f0d9b5;--dark:#b58863;--rim:#62452f}
-[data-board-theme="sage"],[data-theme="sage"] {--light:#eeeed2;--dark:#779976;--rim:#385a48}
-[data-board-theme="blue"],[data-theme="blue"] {--light:#e0e9ed;--dark:#829fb4;--rim:#344e62}
-[data-board-theme="brown"],[data-theme="brown"] {--light:#f1ddbb;--dark:#bdaa8f;--rim:#594635}
+[data-board-theme="walnut"],[data-theme="walnut"] {--light:#f0d9b5;--dark:#b58863}
+[data-board-theme="sage"],[data-theme="sage"] {--light:#eeeed2;--dark:#779976}
+[data-board-theme="blue"],[data-theme="blue"] {--light:#e0e9ed;--dark:#829fb4}
+[data-board-theme="brown"],[data-theme="brown"] {--light:#f1ddbb;--dark:#bdaa8f}
 #board cg-board,.themes i,#settings i {
   background:conic-gradient(var(--dark) 25%,var(--light) 0 50%,var(--dark) 0 75%,var(--light) 0) 0 0 / 25% 25%;
 }
-.frame {--coord-color:#fff8e9;--frame-inset:12px}
-body[data-coords="outside"] .frame {--frame-inset:30px;padding:6px 6px 24px 24px}
-body:not([data-coords="outside"]) .surface .resize-board {top:calc(100% + 6px);right:-10px;height:13px;color:var(--muted)}
+.frame {--frame-inset:0px}
+body[data-coords="outside"] .frame {--frame-inset:18px;padding:0 0 18px 18px}
 main.manual-board .desk {max-width:none}
 main.manual-board .frame {width:min(100%,calc(var(--board-size) + var(--frame-inset))); margin-inline:auto}
 main.manual-board .surface {max-width:var(--board-size); margin-inline:auto}
@@ -310,8 +308,6 @@ main.manual-board .surface {max-width:var(--board-size); margin-inline:auto}
  .shortcuts{display:none}
  .controls{margin-top:10px}
 }
-/* Chessground rounds its board down to a multiple of eight device pixels. */
-#board cg-container{inset:0;margin:auto}
 body[data-board-theme="blue"] .cg-wrap coords.squares .coord-light{color:#2d506b}
 #task[data-tone=hint]{background:#fbf1df;color:#654617}
 @media(max-width:960px){#solveBar{gap:5px}#solveBar button{font-size:13px;padding-inline:3px}}
