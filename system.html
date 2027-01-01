@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的体系｜拆棋书房</title>
+  <link rel="icon" href="assets/brand-avatar.png">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="board-coordinates.css?v=board4">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="endgames.css?v=practice1">
+  <link rel="stylesheet" href="system.css?v=1">
+</head>
+<body data-board-theme="walnut">
+<header><div class="bar">
+  <a href="index.html" class="brand"><img src="assets/brand-avatar.png" alt="" width="30" height="30">拆棋书房</a>
+  <span class="book">我的体系 <small>中文译本</small></span>
+  <button id="settings" aria-haspopup="dialog"><i></i>棋盘设置</button>
+  <button id="open"><b>☰</b> 全书目录</button>
+</div></header>
+<main>
+  <section class="desk" aria-label="互动棋盘">
+    <div class="row boardtop"><strong id="turn"></strong><button id="switch" aria-pressed="false">引擎</button>
+      <button id="flip" title="翻转棋盘（F）">⇅ 翻转</button></div>
+    <div class="frame"><div class="surface"><div id="board"></div><div id="mark" aria-hidden="true"></div></div></div>
+    <div class="controls" id="controls">
+      <button id="reset" title="起始局面（↑）" aria-label="起始局面"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-14-8 7 8 7"/></svg></button>
+      <button id="prev" title="上一步（←）" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="m15 5-8 7 8 7"/></svg></button>
+      <button id="play" aria-label="播放当前路线" title="播放或暂停">▶</button>
+      <button id="next" title="下一步（→）" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="m9 5 8 7-8 7"/></svg></button>
+      <button id="latest" title="最新局面（↓）" aria-label="最新局面"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7"/></svg></button>
+    </div>
+    <div class="row" id="route">
+      <button id="prior" aria-label="上一张图">‹ 上图</button>
+      <span id="caption" aria-live="polite"></span>
+      <button id="following" aria-label="下一张图">下图 ›</button>
+    </div>
+    <div id="evaluation" hidden></div>
+    <div class="wrap" id="moves"></div>
+    <div class="row" id="manual" hidden><strong>自由试走</strong><button id="return">返回书中局面</button></div>
+  </section>
+  <article>
+    <div class="row"><button id="chapter"></button><button id="star" aria-label="收藏本页">☆</button></div>
+    <div class="row" id="folio">
+      <button id="back">上一页</button><button id="page" title="输入页码或图号">第 17 页</button><button id="forward">下一页</button>
+    </div>
+    <div id="prose"></div>
+    <nav class="row"><button id="done"></button><button id="more" class="primary"></button></nav>
+    <details><summary>阅读与版本说明</summary>
+    <p>点图题切换局面，点绿色着法摆盘，拖动棋子自由试走。方向键或棋盘滚轮逐步回看。目录可按原书页码、图号或关键词检索，阅读进度和收藏保存在本机。</p>
+    <p>阿伦·尼姆佐维奇著，据 Quality Chess 英文扫描本经 MinerU 识别后机器翻译，部分校订。第 285–299 页原件空白。图题为编者补充，附文无编号的图按顺序加注“附”。棋谱按可辨认片段校验，未能定位的着法保留为文字。部分轮走方、回合数及易位权据棋图和上下文推定，译文和记谱仍可能有误。</p>
+    </details>
+  </article>
+</main>
+<footer>阿伦·尼姆佐维奇　／　My System　·　中文互动译本</footer>
+<dialog id="preferences" aria-labelledby="prefsTitle">
+  <div class="row"><h2 id="prefsTitle">棋盘设置</h2><button id="closePrefs" aria-label="关闭设置">×</button></div>
+  <div class="themes" role="group" aria-label="棋盘配色">
+    <button data-theme="walnut"><i></i>胡桃木</button>
+    <button data-theme="sage"><i></i>青瓷绿</button>
+    <button data-theme="blue"><i></i>雾蓝</button>
+    <button data-theme="brown"><i></i>经典棕</button>
+  </div>
+  <label class="row">棋盘坐标<select id="toggle-coordinates" autocomplete="off"><option value="outside">外侧</option><option value="squares">每格</option><option value="off">隐藏</option></select></label>
+  <div class="row"><label for="board-size">棋盘大小</label><input type="range" id="board-size"><button id="board-reset">自动</button></div>
+</dialog>
+<dialog id="index">
+  <div class="row"><h2>全书目录</h2><button id="close" aria-label="关闭目录">×</button></div>
+  <form id="jump"><input id="target" type="search" placeholder="页码、图号（如图 89）或关键词" aria-label="查找页码、图号或正文"><button>查找</button></form>
+  <div class="filters"><button id="toc">章节</button><button id="favorites">收藏</button><span id="progress"></span></div>
+  <div id="contents"></div>
+</dialog>
+<dialog id="promote" aria-label="选择升变棋子">
+  <div class="cg-wrap" tabindex="-1" autofocus>
+    <button value="q" aria-label="升变为后"><piece class="queen"></piece></button>
+    <button value="n" aria-label="升变为马"><piece class="knight"></piece></button>
+    <button value="r" aria-label="升变为车"><piece class="rook"></piece></button>
+    <button value="b" aria-label="升变为象"><piece class="bishop"></piece></button>
+  </div>
+</dialog>
+<script src="board-coordinates.js?v=board6"></script>
+<script src="vendor/chess-bundle.js"></script>
+<script src="browser-engine.js"></script>
+<script src="data/system.js?v=1"></script>
+<script src="system.js?v=1"></script>
+</body></html>

@@ -1,0 +1,57 @@
+html {scroll-behavior:auto}
+main {max-width:1250px;gap:clamp(20px,3vw,42px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.desk {max-width: max(300px,calc(100svh - 295px))}
+#route {margin:8px 0;gap:6px}
+#route button,#folio button,#manual button {font-size:13px;padding:5px 8px;white-space:nowrap}
+#caption {font-size:14px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+#moves {max-height:85px;gap:2px}
+#moves button {font-size:14px;padding:4px}
+#manual {font-size:13px;color:var(--green)}
+#evaluation {display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;background:#ebe8dd;border-radius:7px;font:13px var(--font-mono)}
+#evaluation button {padding:4px;font:600 13px var(--font-mono)}
+#folio {padding-block:8px 13px;border-bottom:1px solid var(--border)}
+#page {border:0;background:none;color:var(--muted)}
+#prose {padding:7px 0 20px;overflow-wrap:anywhere}
+#prose h2 {font-size:21px;margin:20px 0 10px}
+#prose p {font:17px/1.97 var(--font-sans);color:#2e322a;margin:14px 0}
+#prose .san {font:600 .91em/1.55 var(--font-mono);padding:1px 4px;color:var(--green);background:#edf3eb;border:0;border-radius:5px;margin-inline:1px}
+#prose .san.active,#prose .san:hover {color:white;background:var(--green)}
+.figure {display:flex;align-items:center;width:100%;text-align:left;gap:12px;padding:12px 14px;margin:14px 0;line-height:1.6}
+.figure b {white-space:nowrap;color:var(--green);font-size:13px}
+.figure::after {content:'↗';margin-left:auto}
+.figure.active {border-left:4px solid var(--green);padding-left:11px}
+#jump {margin:18px 0}
+#target {flex:1;min-width:0;width:100%}
+#contents button {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px;width:100%}
+#contents small {white-space:nowrap;color:inherit}
+#contents h3 {font-size:14px;color:var(--green);margin:18px 0 7px}
+#progress {margin-left:auto}
+#mark {position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+#mark.borderline::before {content:'';position:absolute;top:50%;width:100%;border-top:4px solid #873d24;transform:translateY(-50%)}
+#mark.center::before {content:'';position:absolute;inset:37.5%;border:3px solid #873d24;background:#fdc94952}
+#mark.center::after {content:'';position:absolute;top:50%;left:50%;width:3%;aspect-ratio:1;border-radius:50%;background:#873d24;transform:translate(-50%,-50%)}
+#mark b {font:700 24px Georgia;place-self:center}
+@media(max-width:900px){main{padding-inline:12px;gap:14px}#caption{font-size:12px}#prose p{font-size:16px}}
+@media(max-width:700px) and (orientation:portrait),(max-width:585px){
+ main{margin-top:0;gap:0}
+ .desk,main.manual-board .desk{position:sticky;top:0;z-index:10;width:100%;max-width:none;background:#f6f3ec;padding:5px 0}
+ .boardtop,.controls,#route,.frame,#moves,#manual,#evaluation {max-width:min(100%,max(220px,40svh));margin-inline:auto}
+ .boardtop{font-size:13px;padding:0 0 4px}
+ .boardtop button,#route button{font-size:12px;padding:3px 6px}
+ .controls {margin-top:6px}
+ .controls button{min-height:31px}
+ .controls svg {height:18px}
+ #route{margin-block:4px 0}
+ #moves{display:none}
+ #caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #evaluation {margin-block:5px 0;font-size:11px}
+ #evaluation button {font-size:11px}
+ #prose p {line-height:1.87}
+ article{padding:10px 16px}
+ #chapter{font-size:13px}
+}
+@media(max-height:530px){.desk{position:static}}
+.reference,.welcome button {background:none;border:0;color:var(--green);font:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8baba1;padding:0 2px}
+.welcome {font-size:14px;margin:12px 0}
+#turn.diagram::before {display:none}
+#board:focus:not(:focus-visible) {outline:none}

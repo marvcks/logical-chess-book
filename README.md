@@ -87,3 +87,15 @@
 - 前端由 GitHub Pages 发布，`site-config.js` 的 `pollUrl` 指向 Cloudflare Worker。排名通过 WebSocket 推送，连接中断时页面会每 30 秒自动重试同步。服务端使用 SQLite Durable Object 存储。
 - 本地调试时，在站点目录运行 `python3 -m http.server 8819 --bind 127.0.0.1`。另开终端进入 `poll`，运行 `npx wrangler@4 dev --local --port 8799`。访问 http://127.0.0.1:8819/vote.html 会使用本地数据。
 - 部署计票代码或改动候选书目时，在 `poll` 下运行 `npx wrangler@4 deploy`，同时更新网站。保持 Worker 名称、持久对象绑定和实例名不变。授权凭据仅由 Wrangler 管理。
+
+## 我的体系
+
+[打开中文互动译本](https://marvcks.github.io/logical-chess-book/system.html) · [无兵掩护的出子](https://marvcks.github.io/logical-chess-book/system.html?fig=3) · [尼姆佐维奇对阿拉平](https://marvcks.github.io/logical-chess-book/system.html?fig=89) · [过度保护](https://marvcks.github.io/logical-chess-book/system.html?p=247)
+
+阿伦·尼姆佐维奇著，据 Quality Chess 英文扫描本用 MinerU 识别、机器翻译并局部校订。收录两部分共 14 章，以及前言、例局、后记、索引和两篇附文。原文件第 285–299 页为空白，目录保留了这篇未收录的生涯附录的说明。原 PDF 和英文解析稿保存在本地。
+
+全书有 583 张图，包括 544 张可试走的局面和 39 张示意图。中文图题为编者补充。部分先后手、回合和易位权依据图文推定。点绿色着法复盘，点正文中的图号对照别处的局面。棋谱中辨认不清或省略应着的片段保留为文字。走法合法性检查无法排除误译和误识别。
+
+网址参数 `p` 使用 PDF 页码，`fig` 使用包含罗马数字图和附图在内的全书连续序号。按印刷图号查找请在目录输入“图 89”。可直接拖子试走、点引擎推荐着法、用滚轮或方向键回看。阅读进度与收藏保存在当前浏览器。
+
+运行 `node verify_system.cjs` 校验棋图、棋谱、正文着法链接与阅读器使用的棋规库是否一致。
