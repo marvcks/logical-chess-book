@@ -144,7 +144,7 @@ def build_game_structure():
 
     # After 7.a4 (ply 13) — demonstrating White's a5 trap if Black ignores it (e.g., 7...Nf6)
     add_var("v_7a4_Bxa5", 13, ["Nf6", "a5", "Bxa5", "d5", "Nd8", "Rxa5"], "若黑方不防：8.a5 Bxa5 9.d5 Nd8 10.Rxa5（白方得子）")
-    add_var("v_7a4_Nxa5", 13, ["Nf6", "a5", "Nxa5", "Rxa5", "Bxa5", "Qa4+"], "若黑方8...Nxa5：9.Rxa5 Bxa5 10.Qa4+（双车换子）")
+    add_var("v_7a4_Nxa5", 13, ["Nf6", "a5", "Nxa5", "Rxa5", "Bxa5", "Qa4+"], "若黑方8...Nxa5：9.Rxa5 Bxa5 10.Qa4+（一车换两轻子）")
 
     # After 8.a5 (ply 15) — if Black actually takes the bait directly on move 8
     add_var("v_8_Bxa5", 15, ["Bxa5", "d5", "Nd8", "Rxa5"], "8...Bxa5 9.d5 Nd8 10.Rxa5（上钩丢子）")
@@ -367,7 +367,7 @@ def build_game_structure():
                 {"orig": "a5", "dest": "b6", "brush": "red"},
             ],
             "blocks": [
-                {"type": "p", "text": "欺骗性的一着，但是不合逻辑。白方威胁 8.a5 攻击象。如果黑方不防（例如走 {{var:v_7a4_Bxa5:0|7...Nf6}} {{var:v_7a4_Bxa5:1|8.a5}}）：若 {{var:v_7a4_Bxa5:2|8...Bxa5}}，{{var:v_7a4_Bxa5:3|9.d5}} 袭击保护象的马，{{var:v_7a4_Bxa5:4|9...Nd8}}，{{var:v_7a4_Bxa5:5|10.Rxa5}}，白方得子。黑方若在 8.a5 之后走 {{var:v_7a4_Nxa5:2|8...Nxa5}}，{{var:v_7a4_Nxa5:3|9.Rxa5}} {{var:v_7a4_Nxa5:4|Bxa5}} {{var:v_7a4_Nxa5:5|10.Qa4+}}，白方用两个子换黑方一个车。"},
+                {"type": "p", "text": "欺骗性的一着，但是不合逻辑。白方威胁 8.a5 攻击象。如果黑方不防（例如走 {{var:v_7a4_Bxa5:0|7...Nf6}} {{var:v_7a4_Bxa5:1|8.a5}}）：若 {{var:v_7a4_Bxa5:2|8...Bxa5}}，{{var:v_7a4_Bxa5:3|9.d5}} 袭击保护象的马，{{var:v_7a4_Bxa5:4|9...Nd8}}，{{var:v_7a4_Bxa5:5|10.Rxa5}}，白方得子。黑方若在 8.a5 之后走 {{var:v_7a4_Nxa5:2|8...Nxa5}}，{{var:v_7a4_Nxa5:3|9.Rxa5}} {{var:v_7a4_Nxa5:4|Bxa5}} {{var:v_7a4_Nxa5:5|10.Qa4+}}，白方以一个车换得黑方两个轻子。"},
                 {"type": "p", "text": "但是，白方的出子如此落后，还有什么权力玩战术组合呢？这样的进攻为时过早，应该不会成功。"},
                 {"type": "principle", "text": "战术组合之前先完成你的所有出子！"},
             ],

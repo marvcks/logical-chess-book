@@ -364,7 +364,7 @@
       var rawGame = params.get("game") || "game01";
       var safeGame = /^game\d{2}$/.test(rawGame) ? rawGame : "game01";
       var script = document.createElement("script");
-      script.src = fischer ? "data/fischer/" + safeGame + ".js?v=f60r5" : "data/" + safeGame + ".js?v=demo2";
+      script.src = fischer ? "data/fischer/" + safeGame + ".js?v=f60r5" : "data/" + safeGame + ".js?v=demo3";
       script.onload = function () {
         if (typeof window.initChessBookReader === "function") {
           window.initChessBookReader(safeGame);
